@@ -27,3 +27,29 @@ Spillet kræver **https**. Vælg én af disse:
 ## Indstillinger
 - `PORT` (standard 8787)
 - `ALLOW_ORIGIN` (standard `*`, kan sættes til `https://zhopper.useful.dk`)
+
+## Trin for trin hos dig (Proxmox + nginx i DMZ + Cloudflare)
+1. **Ny LXC på Proxmox** (Debian 12, 1 CPU, 256 MB RAM, 2 GB disk). Sæt VLAN-tag 30 på net0 (DMZ) og giv den en fast IP via DHCP-reservation, fx `10.0.30.40` (vælg en ledig). Installér Docker i containeren, og slå "nesting" til i LXC'ens Options > Features.
+2. **Start serveren** i containeren (se "Kør den" ovenfor).
+3. **UniFi:** serveren ligger selv i DMZ (VLAN 30) ligesom nginx, så der skal normalt ingen ny regel til. Tjek, at nginx (`10.0.30.30`) kan nå serverens IP på port 8787. Ligger serveren i et andet VLAN, så lav en ALLOW-regel Dmz -> det VLAN fra `10.0.30.30` til port 8787.
+4. **nginx-site** (på nginx-LXC'en, tilføj i `nginx_sites` og kør Ansible som sædvanligt):
+```
+server {
+    listen 443 ssl;
+    server_name zhopper.useful.dk;
+    # brug samme ssl_certificate-linjer som dine andre sites
+    location / {
+        proxy_pass http://10.0.30.40:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Upgrade $http_upgrade;       # klar til WebSocket senere
+        proxy_set_header Connection "upgrade";
+    }
+}
+```
+5. **Cloudflare DNS:** opret en proxied post `zhopper` -> samme mål som dine andre sites (Full strict som de øvrige).
+6. Test: `https://zhopper.useful.dk/health` skal give `{"ok":1,...}`. Åbn derefter `https://zhopper.useful.dk` for at spille.
+7. (Valgfrit) Tilføj en monitor i Uptime Kuma på `/health`.
+
+Spillet bruger WebRTC mellem spillerne, så serveren skal ikke have WebSocket endnu. Headerne er med, så en senere relay-server kan bruge samme opsætning.
