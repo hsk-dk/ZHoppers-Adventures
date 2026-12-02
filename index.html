@@ -627,15 +627,15 @@ function islandPanel(I){const st=I.st;
 function checkRank(){const before=G.lastRank||'Kadet',now=rankName();if(now!==before){G.lastRank=now;setTimeout(()=>toast(`Du er steget i rang! Nu er du ${now}.`,4),800);}}
 
 /* ---------- fjender ---------- */
-function spawnEnemy(){const want=isPirate()?Math.min(9,1+Math.floor(G.bounty/350)):Math.min(4,1+Math.floor(G.rank/5));
+function spawnEnemy(){if(MP.role==='guest')return;const want=isPirate()?Math.min(9,1+Math.floor(G.bounty/350)):Math.min(4,1+Math.floor(G.rank/5));
   if(enemies.filter(e=>e.st!=='beaten'&&e.st!=='sink'&&e.st!=='crippled').length>=want)return;
-  for(let k=0;k<20;k++){const a=rnd()*Math.PI*2,d=90+rnd()*40,x=S.x+Math.cos(a)*d,z=S.z+Math.sin(a)*d;
+  for(let k=0;k<20;k++){const A=mpAnchor(),a=rnd()*Math.PI*2,d=90+rnd()*40,x=A.x+Math.cos(a)*d,z=A.z+Math.sin(a)*d;
     if(Math.abs(x)>BOUND||Math.abs(z)>BOUND||Math.hypot(x,z)<45||ISL.some(I=>Math.hypot(x-I.x,z-I.z)<I.r+8))continue;
     const p=Math.min(.8,(isPirate()?G.bounty/1500:G.rank/25));const lvl=1+(rnd()<.25+p?1:0)+(rnd()<p*.6?1:0);
-    const g=makeShip(lvl,enemyFac(),lvl+1);sea.add(g);enemies.push({g,x,z,dir:rnd()*7,v:0,lvl,hp:SHIPS[lvl].hp*.7,max:SHIPS[lvl].hp*.7,st:'patrol',t:0,cd:2,tx:x,tz:z,flash:0});return;}}
+    const g=makeShip(lvl,enemyFac(),lvl+1);sea.add(g);enemies.push({g,id:++MP.eid,fac:enemyFac(),x,z,dir:rnd()*7,v:0,lvl,hp:SHIPS[lvl].hp*.7,max:SHIPS[lvl].hp*.7,st:'patrol',t:0,cd:2,tx:x,tz:z,flash:0});return;}}
 function fire(x,z,tx,tz,from,dmg,spd=26,kind){const d=Math.hypot(tx-x,tz-z)||1,col=kind==='blade'?'#bfe9ff':from==='p'&&has('ild')?'#ff7a1c':from==='p'&&has('is')?'#9fe8ff':'#1a1a1a',m=add(sea,SPH(kind==='blade'?.45:.3,8),col,x,1.6,z,kind==='blade'?{s:[1.6,.3,1.6]}:{});
   balls.push({m,x,z,vx:(tx-x)/d*spd,vz:(tz-z)/d*spd,t:Math.min(2.2,d/spd+.25),from,dmg,kind,hit:new Set()});
-  if(from==='p')mpSend({t:'fire',x,z,tx,tz,dmg,spd,kind});}
+  if(from==='p')mpSend({t:'fire',x,z,tx,tz,dmg,spd,kind});else if(kind==='eship')mpSend({t:'efire',x,z,tx,tz,dmg,spd});}
 function hitPlayer(dmg){if(S.inv>0)return;S.hp-=has('sten')?dmg/2:dmg;S.inv=.4;beep(150,.2,'sawtooth',.07);
   if(S.hp<=0){toast('Dit skib sank! Nogle venlige fiskere sejlede dig hjem.',4.5);byr=Math.max(0,byr-100);S={x:0,z:ISL[0].r+12,dir:0,v:0,hp:shipMax(),cd:0,inv:3,slap:0};
     for(const e of enemies)if(Math.hypot(e.x,e.z)<70){sea.remove(e.g);e.st='gone';}enemies=enemies.filter(e=>e.st!=='gone');}hud();}
@@ -675,25 +675,25 @@ function seaUpdate(dt){T+=dt;seaTime+=dt;if(toastT>0&&(toastT-=dt)<=0)$('toast')
   wantHit=false;
   // kugler
   for(const b of balls){b.t-=dt;b.x+=b.vx*dt;b.z+=b.vz*dt;b.m.position.set(b.x,1.6+Math.sin(Math.min(1,b.t))*.5,b.z);
-    if(b.from==='p'||b.from==='r'&&!MP.pvp){for(const e of enemies)if(e.st!=='beaten'&&e.st!=='sink'&&e.st!=='gone'&&!b.hit.has(e)&&Math.hypot(b.x-e.x,b.z-e.z)<2.2+e.lvl*.4){b.hit.add(e);e.hp-=b.dmg;e.flash=.2;e.st='chase';if(b.kind!=='blade')b.t=0;beep(260,.06);
+    if(b.from==='p'||b.from==='r'&&MP.role==='host'){for(const e of enemies)if((b.from==='r'||MP.role!=='guest')&&e.st!=='beaten'&&e.st!=='sink'&&e.st!=='gone'&&!b.hit.has(e)&&Math.hypot(b.x-e.x,b.z-e.z)<2.2+e.lvl*.4){b.hit.add(e);e.hp-=b.dmg;e.flash=.2;e.st='chase';if(b.kind!=='blade')b.t=0;beep(260,.06);
         if(has('is')&&b.kind!=='blade'){if(!(e.frz>0))toast('Fjendens skib er frosset fast!',1.8);e.frz=3.5;}hitEnemy(e);}
       for(const I of ISL)if(b.from==='p'&&I.k==='fort'&&I.st.hp>0&&!b.hit.has(I)&&Math.hypot(b.x-I.x,b.z-I.z)<I.r){b.hit.add(I);I.st.hp-=b.dmg;if(b.kind!=='blade')b.t=0;beep(260,.06);
         if(I.st.hp<=0){setFortFlag(I);gain(300);if(isPirate())G.bounty+=300;else{G.rank+=4;checkRank();}beep(784,.1);beep(1046,.25);toast(`Du erobrede ${I.name}! +300 byr. Sejl hen og gå i land for at udforske det!`,5);hud();save();}}}
-    else if(!(b.from==='r'&&!MP.pvp)&&Math.hypot(b.x-S.x,b.z-S.z)<2.4+G.lvl*.3){b.t=0;hitPlayer(b.dmg);}
+    if((b.from==='e'||b.from==='r'&&MP.pvp)&&Math.hypot(b.x-S.x,b.z-S.z)<2.4+G.lvl*.3){b.t=0;hitPlayer(b.dmg);}
     if(b.t<=0)sea.remove(b.m);}
   balls=balls.filter(b=>b.t>0);
   // fjender
   const safe=Math.hypot(S.x,S.z)<38;
   if((spawnT-=dt)<=0){spawnT=isPirate()?Math.max(6,16-G.bounty/100):16;spawnEnemy();}
-  for(const e of enemies){e.flash=Math.max(0,e.flash-dt);
+  for(const e of enemies){if(MP.role==='guest'&&e.mir&&!MP.taken.has(e.id)){if(mpMirror(e,dt))continue;}e.flash=Math.max(0,e.flash-dt);
     if(e.st==='beaten'){e.t-=dt;if(e.t<=0){e.st='sink';e.t=2;}continue;}
     if(e.st==='sink'){e.t-=dt;e.g.position.y=-(2-e.t)*2;if(e.t<=0){sea.remove(e.g);e.st='gone';}continue;}
     if(e.st==='crippled'){e.v=0;continue;}
     if(e.frz>0){e.frz-=dt;e.v=0;continue;}
-    const dx=S.x-e.x,dz=S.z-e.z,d=Math.hypot(dx,dz);let td=e.dir,sp=SHIPS[e.lvl].sp*.75;
-    if(d<50&&!safe)e.st='chase';else if(d>80||safe)e.st='patrol';
+    const TP=mpTarget(e),tsafe=Math.hypot(TP.x,TP.z)<38,dx=TP.x-e.x,dz=TP.z-e.z,d=Math.hypot(dx,dz);let td=e.dir,sp=SHIPS[e.lvl].sp*.75;
+    if(d<50&&!tsafe)e.st='chase';else if(d>80||tsafe)e.st='patrol';
     if(e.st==='chase'){td=d>16?Math.atan2(dx,dz):Math.atan2(dx,dz)+Math.PI/2;
-      if((e.cd-=dt)<=0&&d<26){e.cd=2.4+rnd();fire(e.x,e.z,S.x+Math.sin(S.dir)*S.v*.6,S.z+Math.cos(S.dir)*S.v*.6,'e',1,20);beep(100,.12,'sawtooth',.04);}}
+      if((e.cd-=dt)<=0&&d<26){e.cd=2.4+rnd();fire(e.x,e.z,TP.x+Math.sin(TP.dir)*TP.v*.6,TP.z+Math.cos(TP.dir)*TP.v*.6,'e',1,20,'eship');beep(100,.12,'sawtooth',.04);}}
     else{if((e.t-=dt)<=0){e.t=5;e.tx=e.x+(rnd()-.5)*50;e.tz=e.z+(rnd()-.5)*50;}td=Math.atan2(e.tx-e.x,e.tz-e.z);sp*=.6;}
     e.dir+=Math.max(-1.4*dt,Math.min(1.4*dt,ang(td,e.dir)));e.v+=(sp-e.v)*Math.min(1,dt);
     e.x+=Math.sin(e.dir)*e.v*dt;e.z+=Math.cos(e.dir)*e.v*dt;
@@ -925,7 +925,7 @@ $('paperOk').onclick=()=>{$('paperWrap').hidden=true;paperOpen=false;running=tru
 /* ---------- skibe: lam og sænk ---------- */
 function crippleEnemy(e){e.hp=Math.max(e.hp,1);e.st='crippled';e.v=0;for(const s of e.g.userData.sails)s.visible=false;e.g.userData.flag.material=M('#ffffff');
   toast('Skibet kan ikke sejle mere! Sejl helt hen til det, og tryk '+(TOUCH?'LAND':'mellemrum')+' for at entre det.',5);beep(400,.15);}
-function sinkEnemy(e){e.st='sink';e.t=2;e.g.userData.bar.visible=false;if(isPirate())G.bounty+=40*e.lvl;else{G.rank+=1;checkRank();}
+function sinkEnemy(e){mpSend({t:'ekill',lvl:e.lvl});e.st='sink';e.t=2;e.g.userData.bar.visible=false;if(isPirate())G.bounty+=40*e.lvl;else{G.rank+=1;checkRank();}
   toast('Du sænkede skibet. Næste gang kan du entre det og tage det!',3.5);hud();}
 function hitEnemy(e){if(e.st==='crippled'){if(e.hp<=0)sinkEnemy(e);return;}if(e.hp<=e.max*.35)crippleEnemy(e);}
 
@@ -1018,7 +1018,7 @@ function boardRender(dt){if(!board){R.render(isc,cam);return;}
    levere samme slags Link, uden at resten af spillet ændres.
    Lag 2 (MP): vært = stjerne. Gæster sender til værten, som sender videre til de andre.
    Lag 3: tegner de andre spillere (skov og hav) og lader skud ramme (kamp) eller hjælpe (sammen). */
-const MP={role:null,id:0,pvp:true,name:'',peers:new Map(),rem:new Map(),nextId:1,pend:null,view:'menu',sendT:0,code:'',ans:'',msg:'',was:false};
+const MP={eid:0,taken:new Set(),role:null,id:0,pvp:true,name:'',peers:new Map(),rem:new Map(),nextId:1,pend:null,view:'menu',sendT:0,code:'',ans:'',msg:'',was:false};
 try{MP.name=localStorage.getItem('zhoppers-navn')||'';}catch(e){}
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
 async function mpPack(o){let u=new TextEncoder().encode(JSON.stringify(o)),pre='0';
@@ -1064,14 +1064,31 @@ function mpRecv(peer,m){
   else if(m.t==='join'){if(m.id!==MP.id)toast(m.name+' er med i spillet!',3);}
   else if(m.t==='left'){mpGone(m.id);}
   else if(m.t==='st'){let r=MP.rem.get(src);if(!r){r={id:src,cx:m.x,cz:m.z,cd:m.d};MP.rem.set(src,r);}Object.assign(r,{nm:m.nm,hero:m.hero,m:m.m,x:m.x,z:m.z,d:m.d,lvl:m.lvl,fac:m.fac,hat:m.hat});}
+  else if(m.t==='en'){if(MP.role==='guest')mpEnemies(m.a);}
+  else if(m.t==='efire'){if(mode==='sea')fire(m.x,m.z,m.tx,m.tz,'e',m.dmg,m.spd);}
+  else if(m.t==='ekill'){if(MP.role==='guest'&&isPirate()){G.bounty+=40*m.lvl;}else if(MP.role==='guest'){G.rank+=1;checkRank();}if(MP.role==='guest'){hud();toast('Jeres skud sænkede et skib!',2.5);}}
+  else if(m.t==='etake'){const e=enemies.find(q=>q.id===m.id);if(e&&(e.st==='beaten'||e.st==='crippled')){e.st='sink';e.t=2;e.g.userData.bar.visible=false;}}
   else if(m.t==='fire'&&mode==='sea'){const r=MP.rem.get(src);if(r&&r.m==='s')fire(m.x,m.z,m.tx,m.tz,'r',m.dmg,m.spd,m.kind);}
 }
+function mpPlayers(){const a=[{x:S.x,z:S.z,dir:S.dir,v:S.v}];for(const r of MP.rem.values())if(r.m==='s')a.push({x:r.cx,z:r.cz,dir:r.cd,v:0});return a;}
+function mpTarget(e){let b=null,bd=1e9;for(const p of mpPlayers()){const d=Math.hypot(p.x-e.x,p.z-e.z);if(d<bd){bd=d;b=p;}}return b;}
+function mpAnchor(){const a=mpPlayers();return a[Math.floor(rnd()*a.length)];}
+function mirSt(e,st){e.st=st;if(st==='crippled'||st==='beaten'){for(const s of e.g.userData.sails)s.visible=false;e.g.userData.flag.material=M('#ffffff');}
+  if(st==='beaten'||st==='sink')e.g.userData.bar.visible=false;if(st==='sink')e.t=2;}
+function mpEnemies(a){const ids=new Set();
+  for(const [id,x,z,dir,lvl,hp,max,st,fc] of a){ids.add(id);if(MP.taken.has(id))continue;let e=enemies.find(q=>q.id===id);
+    if(!e){const g=makeShip(lvl,fc||'soldat',lvl+1);sea.add(g);e={g,id,mir:1,x,z,dir,v:0,lvl,hp,max,st:'patrol',mst:'patrol',t:0,cd:9,tx:x,tz:z,flash:0,fac:fc};enemies.push(e);}
+    e.tx2=x;e.tz2=z;e.dir2=dir;if(hp<e.hp)e.flash=.2;e.hp=hp;e.max=max;if(e.st!==st)mirSt(e,st);e.mst=e.st;}
+  for(const e of enemies)if(e.mir&&!ids.has(e.id)&&!MP.taken.has(e.id)){sea.remove(e.g);e.st='gone';e.mst='gone';}}
+function mpMirror(e,dt){if(e.st!==e.mst){MP.taken.add(e.id);mpSend({t:'etake',id:e.id});return false;}
+  const k=Math.min(1,dt*8);e.x+=(e.tx2-e.x)*k;e.z+=(e.tz2-e.z)*k;e.dir+=ang(e.dir2,e.dir)*k;e.flash=Math.max(0,e.flash-dt);if(e.st==='sink')e.g.position.y-=dt*1.2;return true;}
 function mpState(){if($('start').hidden===false)return null;
   if(mode==='forest')return{m:'f',x:P.x,z:P.z,d:P.dir};
   if(mode==='sea')return{m:'s',x:S.x,z:S.z,d:S.dir,lvl:G.lvl,fac:isPirate()?'pirat-p':'soldat'};
   return{m:'i',x:0,z:0,d:0};}
 function mpTick(dt){if(!mpOn()&&!MP.rem.size)return;
   if(mpOn()&&(MP.sendT-=dt)<=0){MP.sendT=.1;const s=mpState();if(s)mpSend({t:'st',nm:MP.name||(MP.role==='host'?'Vært':'Gæst'),hero,...s});}
+  if(MP.role==='host'&&mpOn()&&MP.sendT===.1)mpSend({t:'en',a:enemies.filter(e=>e.id!==undefined&&e.st!=='gone').map(e=>[e.id,+e.x.toFixed(1),+e.z.toFixed(1),+e.dir.toFixed(2),e.lvl,e.hp,e.max,e.st,e.fac])});
   for(const r of MP.rem.values()){
     const k=Math.min(1,dt*9);r.cx+=(r.x-r.cx)*k;r.cz+=(r.z-r.cz)*k;r.cd+=ang(r.d,r.cd)*k;
     const wantS=mode==='sea'&&r.m==='s',wantF=mode==='forest'&&r.m==='f';
@@ -1128,7 +1145,7 @@ let fsave=5;
 $('bagBtn').onclick=openBag;
 function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;mpTick(dt);if(mode==='sea'){seaUpdate(dt);seaRender(dt);}else if(mode==='island'){landUpdate(dt);landRender(dt);}else if(mode==='board'){boardUpdate(dt);boardRender(dt);}else{update(dt);render(dt);if(running&&(fsave-=dt)<=0){fsave=5;save();}}requestAnimationFrame(loop);}
 reset('z');running=false;requestAnimationFrame(loop);
-window.__dbg=()=>({buildIslands,board,startBoard,crippleEnemy,checkPaper,giveFruit,tradeFruit,land,enterIsland,fruitFlow,bwaves,P,animals,po,ZONES,byr,won,hearts,S,G,enemies,ISL,mode,setByr:v=>{byr=v;hud();}});
+window.__dbg=()=>({balls,spawnEnemy,buildIslands,board,startBoard,crippleEnemy,checkPaper,giveFruit,tradeFruit,land,enterIsland,fruitFlow,bwaves,P,animals,po,ZONES,byr,won,hearts,S,G,enemies,ISL,mode,setByr:v=>{byr=v;hud();}});
 }
 </script>
 </body>

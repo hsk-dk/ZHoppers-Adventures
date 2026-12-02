@@ -20,7 +20,7 @@ Spillet gemmes i browseren. Bruger three.js r128 (MIT-licens).
 ## Spil sammen over nettet (2-4 spillere)
 Tryk på **Spil sammen**. Én er vært og laver en invitation-kode. Vennen sætter koden ind og sender en svar-kode tilbage til værten. Så er I forbundet direkte (WebRTC), og ingen server skal bruges.
 Værten kan vælge, om spillerne må skyde på hinanden, eller om de er venner, der hjælper hinanden mod fjender.
-Man ser hinanden i skoven og på havet.
+Man ser hinanden i skoven og på havet. Fjendeskibene styres af værten og er de samme for alle, så I kæmper mod dem sammen.
 
 ### Til dem, der koder
 Netlaget ligger sidst i `index.html` (`MP`, `mpSend`, `mpRecv`). Alt går gennem et "Link" med `send(objekt)`. Vil man senere bruge en WebSocket-server, skal man bare lave en Link, der virker på samme måde. Resten af spillet er det samme.
