@@ -24,3 +24,6 @@ Man ser hinanden i skoven, på havet og på øerne. Fjendeskibene styres af vær
 
 ### Til dem, der koder
 Netlaget ligger sidst i `index.html` (`MP`, `mpSend`, `mpRecv`). Alt går gennem et "Link" med `send(objekt)`. Vil man senere bruge en WebSocket-server, skal man bare lave en Link, der virker på samme måde. Resten af spillet er det samme.
+
+### Server (egen)
+Se `server/README.md`. En lille Node-server giver 6-cifrede koder og kan vise spillet på `https://zhopper.useful.dk`.

@@ -1020,6 +1020,14 @@ function boardRender(dt){if(!board){R.render(isc,cam);return;}
    Lag 3: tegner de andre spillere (skov og hav) og lader skud ramme (kamp) eller hjælpe (sammen). */
 const MP={eid:0,taken:new Set(),role:null,id:0,pvp:true,name:'',peers:new Map(),rem:new Map(),nextId:1,pend:null,view:'menu',sendT:0,code:'',ans:'',msg:'',was:false};
 try{MP.name=localStorage.getItem('zhoppers-navn')||'';}catch(e){}
+const SIGNAL=(new URLSearchParams(location.search).get('signal')||'https://zhopper.useful.dk').replace(/\/$/,'');
+async function mpHostCode(){MP.short='';MP.code=await mpInvite();const pend=MP.pend;
+  try{const r=await fetch(SIGNAL+'/host',{method:'POST',body:JSON.stringify({offer:MP.code})}),j=await r.json();if(!j.code)throw 0;MP.short=j.code;mpPoll(j.code,pend);}
+  catch(e){MP.msg='Kortkode-serveren svarer ikke. Brug den lange kode i stedet.';}}
+async function mpPoll(code,pend){const t0=Date.now();while(MP.pend===pend&&Date.now()-t0<600000){await new Promise(r=>setTimeout(r,1500));
+  try{const j=await(await fetch(SIGNAL+'/answer/'+code)).json();if(j.answer){await mpAccept(j.answer);return;}if(j.error)return;}catch(e){}}}
+async function mpJoinShort(code){const j=await(await fetch(SIGNAL+'/offer/'+code)).json();if(!j.offer)throw new Error('kode');
+  const ans=await mpJoin(j.offer);await fetch(SIGNAL+'/answer/'+code,{method:'POST',body:JSON.stringify({answer:ans})});}
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
 async function mpPack(o){let u=new TextEncoder().encode(JSON.stringify(o)),pre='0';
   if(window.CompressionStream){u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());pre='1';}
@@ -1124,24 +1132,26 @@ function mpUi(){const l=$('mpList');if(l){const n=mpNames();if(mpOn()){l.style.d
   if(MP.view==='menu'){h+=nameBox+'<p class="small">2 til 4 spillere. Ingen server skal bruges: I sender hinanden en kode.</p><div class="choices"><button id="mpH">Opret et spil (jeg er vært)</button><button id="mpJ">Deltag i en vens spil</button><button id="mpX" style="background:#e7e2c9">Luk</button></div>';}
   else if(MP.view==='host'){h+=`<p><label><input type="checkbox" id="mpPvp" ${MP.pvp?'checked':''}> Spillerne må skyde på hinanden</label></p><p class="small">Fjernes flueben, er I venner og hjælper hinanden mod fjender.</p>`;
     h+=`<p><b>Med i spillet:</b> ${mpNames().map(esc).join(', ')}</p>`;
-    if(MP.pend){h+=`<p><b>1.</b> Send denne kode til din ven:</p><textarea readonly id="mpCode" style="${ta}">${MP.code||'Laver kode...'}</textarea><button id="mpCp" style="font-size:15px;min-height:36px">Kopiér koden</button><p><b>2.</b> Din ven sender en svar-kode tilbage. Sæt den ind her:</p><textarea id="mpAns" style="${ta}"></textarea><button id="mpGo">Forbind</button>`;}
+    if(MP.pend&&MP.short)h+=`<p><b>Din spilkode er:</b></p><p style="font-size:54px;font-weight:800;letter-spacing:8px;margin:4px 0">${MP.short}</p><p class="small">Din ven trykker "Deltag" og skriver koden. Så forbinder I automatisk. Koden virker i 10 minutter.</p>`;
+    else if(MP.pend){h+=`<p><b>1.</b> Send denne kode til din ven:</p><textarea readonly id="mpCode" style="${ta}">${MP.code||'Laver kode...'}</textarea><button id="mpCp" style="font-size:15px;min-height:36px">Kopiér koden</button><p><b>2.</b> Din ven sender en svar-kode tilbage. Sæt den ind her:</p><textarea id="mpAns" style="${ta}"></textarea><button id="mpGo">Forbind</button>`;}
     else if(MP.peers.size<3)h+='<button id="mpNew" style="margin:6px 0">Invitér en spiller mere</button>';
     h+=`<p class="small">${esc(MP.msg)}</p><div class="choices"><button id="mpX" style="background:#e7e2c9">Luk</button></div>`;}
   else{h+=nameBox;const p=MP.peers.get(0);
     if(p&&p.ready)h+='<p><b>Du er med i spillet!</b></p>';
+    else if(MP.auto)h+='<p><b>Forbinder...</b> Vent et øjeblik.</p>';
     else if(MP.ans)h+=`<p><b>2.</b> Send denne svar-kode til værten og vent lidt:</p><textarea readonly id="mpCode" style="${ta}">${MP.ans}</textarea><button id="mpCp" style="font-size:15px;min-height:36px">Kopiér koden</button>`;
-    else h+=`<p><b>1.</b> Sæt værtens kode ind her:</p><textarea id="mpIn" style="${ta}"></textarea><button id="mpMk">Lav svar-kode</button>`;
+    else h+=`<p><b>Skriv værtens spilkode:</b></p><input id="mpIn" inputmode="numeric" maxlength="8" placeholder="123456" style="font:inherit;font-size:34px;letter-spacing:6px;text-align:center;border:3px solid #1d2a1f;border-radius:12px;width:7em;padding:4px"><p><button id="mpMk">Deltag</button></p><p class="small">Har du en lang kode i stedet? Sæt den ind i feltet og tryk Deltag.</p>`;
     h+=`<p class="small">${esc(MP.msg)}</p><div class="choices"><button id="mpX" style="background:#e7e2c9">Luk</button></div>`;}
   c.innerHTML=h;const g=id=>c.querySelector('#'+id);
   const nm=g('mpName');if(nm)nm.oninput=()=>{MP.name=nm.value.trim();try{localStorage.setItem('zhoppers-navn',MP.name);}catch(e){}};
   if(g('mpX'))g('mpX').onclick=mpClose;
-  if(g('mpH'))g('mpH').onclick=async()=>{MP.view='host';MP.code='';MP.msg='';MP.pend={};mpUi();try{MP.code=await mpInvite();}catch(e){MP.msg='Det gik galt: '+e.message;}mpUi();};
-  if(g('mpJ'))g('mpJ').onclick=()=>{MP.view='guest';MP.msg='';MP.ans='';mpUi();};
-  if(g('mpNew'))g('mpNew').onclick=async()=>{MP.code='';MP.pend={};mpUi();try{MP.code=await mpInvite();}catch(e){MP.msg='Det gik galt: '+e.message;}mpUi();};
+  if(g('mpH'))g('mpH').onclick=async()=>{MP.view='host';MP.code='';MP.msg='';MP.pend={};mpUi();try{await mpHostCode();}catch(e){MP.msg='Det gik galt: '+e.message;}mpUi();};
+  if(g('mpJ'))g('mpJ').onclick=()=>{MP.view='guest';MP.msg='';MP.ans='';MP.auto=false;mpUi();};
+  if(g('mpNew'))g('mpNew').onclick=async()=>{MP.code='';MP.pend={};mpUi();try{await mpHostCode();}catch(e){MP.msg='Det gik galt: '+e.message;}mpUi();};
   if(g('mpPvp'))g('mpPvp').onchange=e=>{MP.pvp=e.target.checked;mpSend({t:'cfg',pvp:MP.pvp});};
   if(g('mpCp'))g('mpCp').onclick=()=>{const t=g('mpCode');t.select();try{navigator.clipboard.writeText(t.value);}catch(e){document.execCommand('copy');}MP.msg='Koden er kopieret.';const s=c.querySelector('.small:last-of-type');if(s)s.textContent=MP.msg;};
   if(g('mpGo'))g('mpGo').onclick=async()=>{const v=g('mpAns')?g('mpAns').value:'';try{MP.msg='Forbinder... vent et øjeblik';await mpAccept(v);c.querySelector('.small:last-of-type').textContent=MP.msg;}catch(e){MP.msg='Koden virker ikke. Prøv igen.';mpUi();}};
-  if(g('mpMk'))g('mpMk').onclick=async()=>{const v=g('mpIn')?g('mpIn').value:'';try{MP.msg='Laver kode...';g('mpMk').disabled=true;MP.ans=await mpJoin(v);MP.msg='Venter på værten...';}catch(e){MP.msg='Koden virker ikke. Tjek, at du har kopieret hele koden.';MP.ans='';}mpUi();};
+  if(g('mpMk'))g('mpMk').onclick=async()=>{const v=(g('mpIn')?g('mpIn').value:'').trim();try{g('mpMk').disabled=true;if(/^\d{4,8}$/.test(v)){MP.msg='Finder spillet...';MP.auto=true;mpUi();await mpJoinShort(v);MP.ans='1';MP.msg='';}else{MP.msg='Laver kode...';MP.ans=await mpJoin(v);MP.msg='Venter på værten...';}}catch(e){MP.msg='Koden virker ikke. Tjek tallene og prøv igen.';MP.ans='';MP.auto=false;}mpUi();};
 }
 window.__mp={MP,mpInvite,mpAccept,mpJoin,mpOpen};
 

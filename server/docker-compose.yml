@@ -1,0 +1,10 @@
+services:
+  zhoppers:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    environment:
+      ALLOW_ORIGIN: "*"
