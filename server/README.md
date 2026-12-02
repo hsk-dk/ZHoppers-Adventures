@@ -53,3 +53,17 @@ server {
 7. (Valgfrit) Tilføj en monitor i Uptime Kuma på `/health`.
 
 Spillet bruger WebRTC mellem spillerne, så serveren skal ikke have WebSocket endnu. Headerne er med, så en senere relay-server kan bruge samme opsætning.
+
+## Alternativ: på din eksisterende Docker-server (10.0.1.29)
+nginx må kun nå bestemte porte på den server (3000, 3001, 5006, 9444, 18000, 18080), og 3000/3001 er optaget. Brug fx **18080**:
+1. Tjek at den er ledig: `ss -tlnp | grep 18080` (ingen linjer = ledig; ellers prøv 18000).
+2. På serveren:
+   ```
+   git clone https://github.com/hsk-dk/ZHoppers-Adventures
+   cd ZHoppers-Adventures/server
+   HOST_PORT=18080 docker compose up -d --build
+   ```
+   Test fra din pc: `http://10.0.1.29:18080/health`.
+3. nginx-site som ovenfor, men `proxy_pass http://10.0.1.29:18080;`. Ingen ny UniFi-regel, fordi porten allerede er tilladt.
+4. Cloudflare DNS-post `zhopper` som dine andre sites, og test `https://zhopper.useful.dk/health`.
+Opdatér senere med `git pull && HOST_PORT=18080 docker compose up -d --build`.
