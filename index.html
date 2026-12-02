@@ -282,9 +282,9 @@ let toastT=0;function toast(m,s=2.8){$('toast').textContent=m;$('toast').classLi
 let ac=null;function beep(f,d=.1,type='square',v=.05){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.value=f;gn.gain.value=v;gn.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(gn);gn.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
 
 /* ---------- styring ---------- */
-addEventListener('keydown',e=>{if(e.code==='KeyB'&&!e.repeat&&!$('bagBtn').hidden)openBag();});
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.code==='KeyB'&&!e.repeat&&!$('bagBtn').hidden)openBag();});
 const KM={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',Space:'j',KeyJ:'a',KeyK:'a',Enter:'a'};
-addEventListener('keydown',e=>{const k=KM[e.code];if(!k)return;e.preventDefault();if(k==='a'&&!e.repeat)wantHit=true;keys[k]=true;});
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=KM[e.code];if(!k)return;e.preventDefault();if(k==='a'&&!e.repeat)wantHit=true;keys[k]=true;});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=false;});
 let wantHit=false,stick={x:0,z:0};
 $('c').addEventListener('mousedown',()=>{if(running)wantHit=true;});
@@ -634,7 +634,8 @@ function spawnEnemy(){const want=isPirate()?Math.min(9,1+Math.floor(G.bounty/350
     const p=Math.min(.8,(isPirate()?G.bounty/1500:G.rank/25));const lvl=1+(rnd()<.25+p?1:0)+(rnd()<p*.6?1:0);
     const g=makeShip(lvl,enemyFac(),lvl+1);sea.add(g);enemies.push({g,x,z,dir:rnd()*7,v:0,lvl,hp:SHIPS[lvl].hp*.7,max:SHIPS[lvl].hp*.7,st:'patrol',t:0,cd:2,tx:x,tz:z,flash:0});return;}}
 function fire(x,z,tx,tz,from,dmg,spd=26,kind){const d=Math.hypot(tx-x,tz-z)||1,col=kind==='blade'?'#bfe9ff':from==='p'&&has('ild')?'#ff7a1c':from==='p'&&has('is')?'#9fe8ff':'#1a1a1a',m=add(sea,SPH(kind==='blade'?.45:.3,8),col,x,1.6,z,kind==='blade'?{s:[1.6,.3,1.6]}:{});
-  balls.push({m,x,z,vx:(tx-x)/d*spd,vz:(tz-z)/d*spd,t:Math.min(2.2,d/spd+.25),from,dmg,kind,hit:new Set()});}
+  balls.push({m,x,z,vx:(tx-x)/d*spd,vz:(tz-z)/d*spd,t:Math.min(2.2,d/spd+.25),from,dmg,kind,hit:new Set()});
+  if(from==='p')mpSend({t:'fire',x,z,tx,tz,dmg,spd,kind});}
 function hitPlayer(dmg){if(S.inv>0)return;S.hp-=has('sten')?dmg/2:dmg;S.inv=.4;beep(150,.2,'sawtooth',.07);
   if(S.hp<=0){toast('Dit skib sank! Nogle venlige fiskere sejlede dig hjem.',4.5);byr=Math.max(0,byr-100);S={x:0,z:ISL[0].r+12,dir:0,v:0,hp:shipMax(),cd:0,inv:3,slap:0};
     for(const e of enemies)if(Math.hypot(e.x,e.z)<70){sea.remove(e.g);e.st='gone';}enemies=enemies.filter(e=>e.st!=='gone');}hud();}
@@ -674,11 +675,11 @@ function seaUpdate(dt){T+=dt;seaTime+=dt;if(toastT>0&&(toastT-=dt)<=0)$('toast')
   wantHit=false;
   // kugler
   for(const b of balls){b.t-=dt;b.x+=b.vx*dt;b.z+=b.vz*dt;b.m.position.set(b.x,1.6+Math.sin(Math.min(1,b.t))*.5,b.z);
-    if(b.from==='p'){for(const e of enemies)if(e.st!=='beaten'&&e.st!=='sink'&&e.st!=='gone'&&!b.hit.has(e)&&Math.hypot(b.x-e.x,b.z-e.z)<2.2+e.lvl*.4){b.hit.add(e);e.hp-=b.dmg;e.flash=.2;e.st='chase';if(b.kind!=='blade')b.t=0;beep(260,.06);
+    if(b.from==='p'||b.from==='r'&&!MP.pvp){for(const e of enemies)if(e.st!=='beaten'&&e.st!=='sink'&&e.st!=='gone'&&!b.hit.has(e)&&Math.hypot(b.x-e.x,b.z-e.z)<2.2+e.lvl*.4){b.hit.add(e);e.hp-=b.dmg;e.flash=.2;e.st='chase';if(b.kind!=='blade')b.t=0;beep(260,.06);
         if(has('is')&&b.kind!=='blade'){if(!(e.frz>0))toast('Fjendens skib er frosset fast!',1.8);e.frz=3.5;}hitEnemy(e);}
-      for(const I of ISL)if(I.k==='fort'&&I.st.hp>0&&!b.hit.has(I)&&Math.hypot(b.x-I.x,b.z-I.z)<I.r){b.hit.add(I);I.st.hp-=b.dmg;if(b.kind!=='blade')b.t=0;beep(260,.06);
+      for(const I of ISL)if(b.from==='p'&&I.k==='fort'&&I.st.hp>0&&!b.hit.has(I)&&Math.hypot(b.x-I.x,b.z-I.z)<I.r){b.hit.add(I);I.st.hp-=b.dmg;if(b.kind!=='blade')b.t=0;beep(260,.06);
         if(I.st.hp<=0){setFortFlag(I);gain(300);if(isPirate())G.bounty+=300;else{G.rank+=4;checkRank();}beep(784,.1);beep(1046,.25);toast(`Du erobrede ${I.name}! +300 byr. Sejl hen og gå i land for at udforske det!`,5);hud();save();}}}
-    else if(Math.hypot(b.x-S.x,b.z-S.z)<2.4+G.lvl*.3){b.t=0;hitPlayer(b.dmg);}
+    else if(!(b.from==='r'&&!MP.pvp)&&Math.hypot(b.x-S.x,b.z-S.z)<2.4+G.lvl*.3){b.t=0;hitPlayer(b.dmg);}
     if(b.t<=0)sea.remove(b.m);}
   balls=balls.filter(b=>b.t>0);
   // fjender
@@ -1012,10 +1013,120 @@ function boardRender(dt){if(!board){R.render(isc,cam);return;}
   const far=cam.aspect<1?1.4:1;tmpV.set(P.x*.5,13*far,P.z*.7+10*far);cam.position.lerp(tmpV,Math.min(1,dt*6));cam.lookAt(cam.position.x,.4,cam.position.z-10*far);
   isun.position.set(P.x+10,25,P.z+8);isun.target.position.set(P.x,0,P.z);R.render(isc,cam);}
 
+/* ---------- fælles spil (multiplayer) ----------
+   Lag 1 (Link): en "ledning" med send(objekt). Nu er det WebRTC, men en WebSocket-server kan senere
+   levere samme slags Link, uden at resten af spillet ændres.
+   Lag 2 (MP): vært = stjerne. Gæster sender til værten, som sender videre til de andre.
+   Lag 3: tegner de andre spillere (skov og hav) og lader skud ramme (kamp) eller hjælpe (sammen). */
+const MP={role:null,id:0,pvp:true,name:'',peers:new Map(),rem:new Map(),nextId:1,pend:null,view:'menu',sendT:0,code:'',ans:'',msg:'',was:false};
+try{MP.name=localStorage.getItem('zhoppers-navn')||'';}catch(e){}
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+async function mpPack(o){let u=new TextEncoder().encode(JSON.stringify(o)),pre='0';
+  if(window.CompressionStream){u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());pre='1';}
+  let b='';for(const c of u)b+=String.fromCharCode(c);return 'ZH'+pre+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+async function mpUnpack(t){t=String(t).replace(/\s+/g,'');if(!/^ZH[01]/.test(t))throw new Error('kode');
+  let u=Uint8Array.from(atob(t.slice(3).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  if(t[2]==='1')u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  return JSON.parse(new TextDecoder().decode(u));}
+const rtcLink=dc=>({send:m=>{if(dc.readyState==='open')dc.send(JSON.stringify(m));},close:()=>{try{dc.close();}catch(e){}}});
+function mpGather(pc){return new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,4500);
+  pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r();}});});}
+const mpOn=()=>[...MP.peers.values()].some(p=>p.ready);
+function mpSend(m){if(MP.role==='host'){for(const p of MP.peers.values())if(p.ready)p.link.send(m);}
+  else{const p=MP.peers.get(0);if(p&&p.ready)p.link.send(m);}}
+async function mpInvite(){MP.role='host';MP.id=0;const id=MP.nextId++,pc=new RTCPeerConnection(ICE),dc=pc.createDataChannel('z');
+  const peer={id,pc,dc,link:rtcLink(dc),name:'',ready:false};MP.peers.set(id,peer);MP.pend=peer;
+  dc.onmessage=e=>mpRecv(peer,JSON.parse(e.data));dc.onopen=()=>{peer.ready=true;MP.pend=null;mpUi();};dc.onclose=()=>mpDrop(peer);
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed')mpDrop(peer);};
+  await pc.setLocalDescription(await pc.createOffer());await mpGather(pc);return mpPack({s:pc.localDescription.sdp,id});}
+async function mpAccept(code){const o=await mpUnpack(code);if(!MP.pend)throw new Error('ingen');await MP.pend.pc.setRemoteDescription({type:'answer',sdp:o.s});}
+async function mpJoin(code){const o=await mpUnpack(code),pc=new RTCPeerConnection(ICE);MP.role='guest';MP.id=o.id;
+  const peer={id:0,pc,name:'',ready:false};MP.peers.set(0,peer);
+  pc.ondatachannel=e=>{const dc=e.channel;peer.link=rtcLink(dc);dc.onmessage=ev=>mpRecv(peer,JSON.parse(ev.data));
+    dc.onopen=()=>{peer.ready=true;peer.link.send({t:'hello',name:MP.name||'Gæst'});mpUi();};dc.onclose=()=>mpDrop(peer);};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed')mpDrop(peer);};
+  await pc.setRemoteDescription({type:'offer',sdp:o.s});await pc.setLocalDescription(await pc.createAnswer());await mpGather(pc);return mpPack({s:pc.localDescription.sdp});}
+function mpDrop(peer){if(!MP.peers.has(peer.id))return;MP.peers.delete(peer.id);try{peer.pc.close();}catch(e){}
+  if(MP.pend===peer)MP.pend=null;
+  const ids=MP.role==='host'?[peer.id]:[...MP.rem.keys()];
+  for(const id of ids)mpGone(id);
+  if(MP.role==='host')mpSend({t:'left',id:peer.id});
+  if(MP.role==='guest'){MP.role=null;toast('Forbindelsen til værten blev afbrudt.',4);}else toast((peer.name||'En spiller')+' forlod spillet.',3);mpUi();}
+function mpGone(id){const r=MP.rem.get(id);if(!r)return;if(r.sh)sea.remove(r.sh);if(r.fg)scene.remove(r.fg);MP.rem.delete(id);}
+function mpNames(){const a=[MP.name||'Vært'];for(const p of MP.peers.values())if(p.ready)a.push(p.name||'Gæst');return a;}
+function mpRecv(peer,m){
+  if(m.t==='hello'){peer.name=String(m.name||'Gæst').slice(0,14);peer.link.send({t:'welcome',id:peer.id,pvp:MP.pvp,host:MP.name||'Vært'});
+    mpSend({t:'join',id:peer.id,name:peer.name});toast(peer.name+' er med i spillet!',3);mpUi();return;}
+  if(m.t==='welcome'){peer.name=m.host;MP.pvp=!!m.pvp;toast('Du er med i '+m.host+'s spil!',3);mpUi();return;}
+  if(MP.role==='host'&&peer.id){m.from=peer.id;for(const p of MP.peers.values())if(p.ready&&p!==peer)p.link.send(m);}
+  const src=m.from!==undefined?m.from:peer.id;
+  if(m.t==='cfg'){MP.pvp=!!m.pvp;mpUi();toast(MP.pvp?'Nu må I skyde på hinanden!':'Nu er I venner og skyder kun på fjender.',3);}
+  else if(m.t==='join'){if(m.id!==MP.id)toast(m.name+' er med i spillet!',3);}
+  else if(m.t==='left'){mpGone(m.id);}
+  else if(m.t==='st'){let r=MP.rem.get(src);if(!r){r={id:src,cx:m.x,cz:m.z,cd:m.d};MP.rem.set(src,r);}Object.assign(r,{nm:m.nm,hero:m.hero,m:m.m,x:m.x,z:m.z,d:m.d,lvl:m.lvl,fac:m.fac,hat:m.hat});}
+  else if(m.t==='fire'&&mode==='sea'){const r=MP.rem.get(src);if(r&&r.m==='s')fire(m.x,m.z,m.tx,m.tz,'r',m.dmg,m.spd,m.kind);}
+}
+function mpState(){if($('start').hidden===false)return null;
+  if(mode==='forest')return{m:'f',x:P.x,z:P.z,d:P.dir};
+  if(mode==='sea')return{m:'s',x:S.x,z:S.z,d:S.dir,lvl:G.lvl,fac:isPirate()?'pirat-p':'soldat'};
+  return{m:'i',x:0,z:0,d:0};}
+function mpTick(dt){if(!mpOn()&&!MP.rem.size)return;
+  if(mpOn()&&(MP.sendT-=dt)<=0){MP.sendT=.1;const s=mpState();if(s)mpSend({t:'st',nm:MP.name||(MP.role==='host'?'Vært':'Gæst'),hero,...s});}
+  for(const r of MP.rem.values()){
+    const k=Math.min(1,dt*9);r.cx+=(r.x-r.cx)*k;r.cz+=(r.z-r.cz)*k;r.cd+=ang(r.d,r.cd)*k;
+    const wantS=mode==='sea'&&r.m==='s',wantF=mode==='forest'&&r.m==='f';
+    if(wantS&&(!r.sh||r.shK!==r.lvl+r.fac)){if(r.sh)sea.remove(r.sh);const g=makeShip(r.lvl||1,r.fac||'pirat-p',2);g.userData.bar.visible=false;
+      const c=r.hero==='m'?makeMimi():makeZHopper();c.scale.setScalar(1.3);c.position.set(0,1.05,-g.userData.L*.36+((r.lvl||1)>1?0:.6));g.add(c);
+      const l=label(r.nm||'Ven',300);l.position.set(0,7,0);g.add(l);sea.add(g);r.sh=g;r.shK=r.lvl+r.fac;}
+    if(wantF&&!r.fg){const g=r.hero==='m'?makeMimi():makeZHopper();const l=label(r.nm||'Ven',300);l.position.set(0,4.6,0);g.add(l);scene.add(g);r.fg=g;}
+    if(r.sh){r.sh.visible=wantS;if(wantS){r.sh.position.set(r.cx,Math.sin(T*1.6+r.id)*.12,r.cz);r.sh.rotation.y=r.cd;}}
+    if(r.fg){r.fg.visible=wantF;if(wantF){const mv=Math.hypot(r.x-r.cx,r.z-r.cz)>.05;r.fg.position.set(r.cx,0,r.cz);r.fg.rotation.y=r.cd;
+      const U=r.fg.userData.P;if(U){const w=mv?Math.sin(T*10)*.7:0;U.lL.rotation.x=w;U.lR.rotation.x=-w;}}}
+  }}
+/* ---------- skærmen "Spil sammen" ---------- */
+(function(){const w=document.createElement('div');w.className='over';w.id='mpWrap';w.hidden=true;w.style.zIndex=9;w.innerHTML='<div class="card" id="mpCard"></div>';document.body.appendChild(w);
+  const b=document.createElement('button');b.id='mpBtn';b.textContent='Spil sammen';
+  b.style.cssText='position:fixed;left:12px;bottom:14px;z-index:4;font-size:16px;min-height:40px;padding:2px 14px;background:#bfe3ff';document.body.appendChild(b);
+  const l=document.createElement('div');l.id='mpList';l.style.cssText='position:fixed;left:12px;bottom:62px;z-index:4;font-weight:800;font-size:15px;background:rgba(255,251,234,.9);border:3px solid #1d2a1f;border-radius:14px;padding:4px 10px;display:none';document.body.appendChild(l);
+  b.onclick=()=>mpOpen();
+  const sb=document.createElement('button');sb.textContent='Spil sammen med andre over nettet';sb.style.cssText='margin:8px 0;background:#bfe3ff;font-size:17px';sb.onclick=()=>mpOpen();
+  const card=document.querySelector('#start .card');card.insertBefore(sb,card.querySelector('.pick'));})();
+function mpOpen(){MP.was=running;running=false;keys={};MP.view=MP.role==='host'?'host':MP.role==='guest'?'guest':'menu';$('mpWrap').hidden=false;mpUi();}
+function mpClose(){$('mpWrap').hidden=true;if(MP.was&&!shipOpen&&$('start').hidden)running=true;}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function mpUi(){const l=$('mpList');if(l){const n=mpNames();if(mpOn()){l.style.display='block';l.textContent='Spillere: '+n.join(', ');}else l.style.display='none';}
+  const c=$('mpCard');if(!c||$('mpWrap').hidden)return;
+  const ta='width:100%;height:96px;font-size:12px;border:3px solid #1d2a1f;border-radius:12px;padding:6px;margin:4px 0;word-break:break-all';
+  const nameBox=`<p>Dit navn: <input id="mpName" maxlength="14" value="${esc(MP.name)}" style="font:inherit;font-size:18px;border:3px solid #1d2a1f;border-radius:10px;padding:4px 8px;width:9em"></p>`;
+  let h='<h2>Spil sammen</h2>';
+  if(MP.view==='menu'){h+=nameBox+'<p class="small">2 til 4 spillere. Ingen server skal bruges: I sender hinanden en kode.</p><div class="choices"><button id="mpH">Opret et spil (jeg er vært)</button><button id="mpJ">Deltag i en vens spil</button><button id="mpX" style="background:#e7e2c9">Luk</button></div>';}
+  else if(MP.view==='host'){h+=`<p><label><input type="checkbox" id="mpPvp" ${MP.pvp?'checked':''}> Spillerne må skyde på hinanden</label></p><p class="small">Fjernes flueben, er I venner og hjælper hinanden mod fjender.</p>`;
+    h+=`<p><b>Med i spillet:</b> ${mpNames().map(esc).join(', ')}</p>`;
+    if(MP.pend){h+=`<p><b>1.</b> Send denne kode til din ven:</p><textarea readonly id="mpCode" style="${ta}">${MP.code||'Laver kode...'}</textarea><button id="mpCp" style="font-size:15px;min-height:36px">Kopiér koden</button><p><b>2.</b> Din ven sender en svar-kode tilbage. Sæt den ind her:</p><textarea id="mpAns" style="${ta}"></textarea><button id="mpGo">Forbind</button>`;}
+    else if(MP.peers.size<3)h+='<button id="mpNew" style="margin:6px 0">Invitér en spiller mere</button>';
+    h+=`<p class="small">${esc(MP.msg)}</p><div class="choices"><button id="mpX" style="background:#e7e2c9">Luk</button></div>`;}
+  else{h+=nameBox;const p=MP.peers.get(0);
+    if(p&&p.ready)h+='<p><b>Du er med i spillet!</b></p>';
+    else if(MP.ans)h+=`<p><b>2.</b> Send denne svar-kode til værten og vent lidt:</p><textarea readonly id="mpCode" style="${ta}">${MP.ans}</textarea><button id="mpCp" style="font-size:15px;min-height:36px">Kopiér koden</button>`;
+    else h+=`<p><b>1.</b> Sæt værtens kode ind her:</p><textarea id="mpIn" style="${ta}"></textarea><button id="mpMk">Lav svar-kode</button>`;
+    h+=`<p class="small">${esc(MP.msg)}</p><div class="choices"><button id="mpX" style="background:#e7e2c9">Luk</button></div>`;}
+  c.innerHTML=h;const g=id=>c.querySelector('#'+id);
+  const nm=g('mpName');if(nm)nm.oninput=()=>{MP.name=nm.value.trim();try{localStorage.setItem('zhoppers-navn',MP.name);}catch(e){}};
+  if(g('mpX'))g('mpX').onclick=mpClose;
+  if(g('mpH'))g('mpH').onclick=async()=>{MP.view='host';MP.code='';MP.msg='';MP.pend={};mpUi();try{MP.code=await mpInvite();}catch(e){MP.msg='Det gik galt: '+e.message;}mpUi();};
+  if(g('mpJ'))g('mpJ').onclick=()=>{MP.view='guest';MP.msg='';MP.ans='';mpUi();};
+  if(g('mpNew'))g('mpNew').onclick=async()=>{MP.code='';MP.pend={};mpUi();try{MP.code=await mpInvite();}catch(e){MP.msg='Det gik galt: '+e.message;}mpUi();};
+  if(g('mpPvp'))g('mpPvp').onchange=e=>{MP.pvp=e.target.checked;mpSend({t:'cfg',pvp:MP.pvp});};
+  if(g('mpCp'))g('mpCp').onclick=()=>{const t=g('mpCode');t.select();try{navigator.clipboard.writeText(t.value);}catch(e){document.execCommand('copy');}MP.msg='Koden er kopieret.';const s=c.querySelector('.small:last-of-type');if(s)s.textContent=MP.msg;};
+  if(g('mpGo'))g('mpGo').onclick=async()=>{const v=g('mpAns')?g('mpAns').value:'';try{MP.msg='Forbinder... vent et øjeblik';await mpAccept(v);c.querySelector('.small:last-of-type').textContent=MP.msg;}catch(e){MP.msg='Koden virker ikke. Prøv igen.';mpUi();}};
+  if(g('mpMk'))g('mpMk').onclick=async()=>{const v=g('mpIn')?g('mpIn').value:'';try{MP.msg='Laver kode...';g('mpMk').disabled=true;MP.ans=await mpJoin(v);MP.msg='Venter på værten...';}catch(e){MP.msg='Koden virker ikke. Tjek, at du har kopieret hele koden.';MP.ans='';}mpUi();};
+}
+window.__mp={MP,mpInvite,mpAccept,mpJoin,mpOpen};
+
 let last=performance.now();
 let fsave=5;
 $('bagBtn').onclick=openBag;
-function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(mode==='sea'){seaUpdate(dt);seaRender(dt);}else if(mode==='island'){landUpdate(dt);landRender(dt);}else if(mode==='board'){boardUpdate(dt);boardRender(dt);}else{update(dt);render(dt);if(running&&(fsave-=dt)<=0){fsave=5;save();}}requestAnimationFrame(loop);}
+function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;mpTick(dt);if(mode==='sea'){seaUpdate(dt);seaRender(dt);}else if(mode==='island'){landUpdate(dt);landRender(dt);}else if(mode==='board'){boardUpdate(dt);boardRender(dt);}else{update(dt);render(dt);if(running&&(fsave-=dt)<=0){fsave=5;save();}}requestAnimationFrame(loop);}
 reset('z');running=false;requestAnimationFrame(loop);
 window.__dbg=()=>({buildIslands,board,startBoard,crippleEnemy,checkPaper,giveFruit,tradeFruit,land,enterIsland,fruitFlow,bwaves,P,animals,po,ZONES,byr,won,hearts,S,G,enemies,ISL,mode,setByr:v=>{byr=v;hud();}});
 }
