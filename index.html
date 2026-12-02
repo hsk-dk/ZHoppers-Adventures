@@ -1052,7 +1052,7 @@ function mpDrop(peer){if(!MP.peers.has(peer.id))return;MP.peers.delete(peer.id);
   for(const id of ids)mpGone(id);
   if(MP.role==='host')mpSend({t:'left',id:peer.id});
   if(MP.role==='guest'){MP.role=null;toast('Forbindelsen til værten blev afbrudt.',4);}else toast((peer.name||'En spiller')+' forlod spillet.',3);mpUi();}
-function mpGone(id){const r=MP.rem.get(id);if(!r)return;if(r.sh)sea.remove(r.sh);if(r.fg)scene.remove(r.fg);MP.rem.delete(id);}
+function mpGone(id){const r=MP.rem.get(id);if(!r)return;if(r.sh)sea.remove(r.sh);if(r.fg)scene.remove(r.fg);if(r.ig)isc.remove(r.ig);MP.rem.delete(id);}
 function mpNames(){const a=[MP.name||'Vært'];for(const p of MP.peers.values())if(p.ready)a.push(p.name||'Gæst');return a;}
 function mpRecv(peer,m){
   if(m.t==='hello'){peer.name=String(m.name||'Gæst').slice(0,14);peer.link.send({t:'welcome',id:peer.id,pvp:MP.pvp,host:MP.name||'Vært'});
@@ -1063,7 +1063,7 @@ function mpRecv(peer,m){
   if(m.t==='cfg'){MP.pvp=!!m.pvp;mpUi();toast(MP.pvp?'Nu må I skyde på hinanden!':'Nu er I venner og skyder kun på fjender.',3);}
   else if(m.t==='join'){if(m.id!==MP.id)toast(m.name+' er med i spillet!',3);}
   else if(m.t==='left'){mpGone(m.id);}
-  else if(m.t==='st'){let r=MP.rem.get(src);if(!r){r={id:src,cx:m.x,cz:m.z,cd:m.d};MP.rem.set(src,r);}Object.assign(r,{nm:m.nm,hero:m.hero,m:m.m,x:m.x,z:m.z,d:m.d,lvl:m.lvl,fac:m.fac,hat:m.hat});}
+  else if(m.t==='st'){let r=MP.rem.get(src);if(!r){r={id:src,cx:m.x,cz:m.z,cd:m.d};MP.rem.set(src,r);}Object.assign(r,{iid:m.iid,nm:m.nm,hero:m.hero,m:m.m,x:m.x,z:m.z,d:m.d,lvl:m.lvl,fac:m.fac,hat:m.hat});}
   else if(m.t==='en'){if(MP.role==='guest')mpEnemies(m.a);}
   else if(m.t==='efire'){if(mode==='sea')fire(m.x,m.z,m.tx,m.tz,'e',m.dmg,m.spd);}
   else if(m.t==='ekill'){if(MP.role==='guest'&&isPirate()){G.bounty+=40*m.lvl;}else if(MP.role==='guest'){G.rank+=1;checkRank();}if(MP.role==='guest'){hud();toast('Jeres skud sænkede et skib!',2.5);}}
@@ -1085,7 +1085,8 @@ function mpMirror(e,dt){if(e.st!==e.mst){MP.taken.add(e.id);mpSend({t:'etake',id
 function mpState(){if($('start').hidden===false)return null;
   if(mode==='forest')return{m:'f',x:P.x,z:P.z,d:P.dir};
   if(mode==='sea')return{m:'s',x:S.x,z:S.z,d:S.dir,lvl:G.lvl,fac:isPirate()?'pirat-p':'soldat'};
-  return{m:'i',x:0,z:0,d:0};}
+  if(mode==='island'&&land)return{m:'i',iid:land.I.id,x:P.x,z:P.z,d:P.dir};
+  return{m:'b',x:0,z:0,d:0};}
 function mpTick(dt){if(!mpOn()&&!MP.rem.size)return;
   if(mpOn()&&(MP.sendT-=dt)<=0){MP.sendT=.1;const s=mpState();if(s)mpSend({t:'st',nm:MP.name||(MP.role==='host'?'Vært':'Gæst'),hero,...s});}
   if(MP.role==='host'&&mpOn()&&MP.sendT===.1)mpSend({t:'en',a:enemies.filter(e=>e.id!==undefined&&e.st!=='gone').map(e=>[e.id,+e.x.toFixed(1),+e.z.toFixed(1),+e.dir.toFixed(2),e.lvl,e.hp,e.max,e.st,e.fac])});
@@ -1096,6 +1097,10 @@ function mpTick(dt){if(!mpOn()&&!MP.rem.size)return;
       const c=r.hero==='m'?makeMimi():makeZHopper();c.scale.setScalar(1.3);c.position.set(0,1.05,-g.userData.L*.36+((r.lvl||1)>1?0:.6));g.add(c);
       const l=label(r.nm||'Ven',300);l.position.set(0,7,0);g.add(l);sea.add(g);r.sh=g;r.shK=r.lvl+r.fac;}
     if(wantF&&!r.fg){const g=r.hero==='m'?makeMimi():makeZHopper();const l=label(r.nm||'Ven',300);l.position.set(0,4.6,0);g.add(l);scene.add(g);r.fg=g;}
+    const wantI=mode==='island'&&land&&r.m==='i'&&r.iid===land.I.id;
+    if(wantI&&!r.ig){const g=r.hero==='m'?makeMimi():makeZHopper();const l=label(r.nm||'Ven',300);l.position.set(0,4.6,0);g.add(l);isc.add(g);r.ig=g;}
+    if(r.ig){r.ig.visible=!!wantI;if(wantI){const mv=Math.hypot(r.x-r.cx,r.z-r.cz)>.05;r.ig.position.set(r.cx,0,r.cz);r.ig.rotation.y=r.cd;
+      const U=r.ig.userData.P;if(U){const w=mv?Math.sin(T*10)*.7:0;U.lL.rotation.x=w;U.lR.rotation.x=-w;}}}
     if(r.sh){r.sh.visible=wantS;if(wantS){r.sh.position.set(r.cx,Math.sin(T*1.6+r.id)*.12,r.cz);r.sh.rotation.y=r.cd;}}
     if(r.fg){r.fg.visible=wantF;if(wantF){const mv=Math.hypot(r.x-r.cx,r.z-r.cz)>.05;r.fg.position.set(r.cx,0,r.cz);r.fg.rotation.y=r.cd;
       const U=r.fg.userData.P;if(U){const w=mv?Math.sin(T*10)*.7:0;U.lL.rotation.x=w;U.lR.rotation.x=-w;}}}
