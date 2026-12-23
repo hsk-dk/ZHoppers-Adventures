@@ -17,6 +17,9 @@ På skibet: E slipper eller tager roret og kanonen, V skifter mellem at stå ved
 - Skibet: stå bag roret, gå rundt på dækket, og skyd med kanonerne.
 - Mandskab med navn og personlighed. Nogle er gode til sværd eller kanoner, og nogle har frugtkræfter.
 - Når man har spist en frugt, kan man falde sammen. Tryk hurtigt flere gange, ellers dør man!
+- Store øer med op til tre byer hver, stier, skov og gemte kister. Tryk på kortet for at se det stort.
+- Den gule linje øverst viser altid dit næste mål, og pilen peger derhen. På telefon ligger resten i menuen øverst til højre.
+- Vejret skifter (sol, skyer, regn, torden, tåge og sne). Det er kun for øjet. Alle spillere har samme vejr. Prøv `?vejr=sne`.
 - Avisen "Den Daglige Bølge" viser din dusør.
 
 Spillet gemmes i browseren. Bruger three.js r128 (MIT-licens).

@@ -51,7 +51,6 @@ kbd{font:inherit;font-weight:800;background:#e7e2c9;border:2px solid #1d2a1f;bor
 #tA{right:128px;bottom:58px;width:84px;height:84px;background:rgba(255,120,110,.92);font-size:22px}
 @media(max-height:430px){#stick{width:110px;height:110px;left:20px;bottom:16px}#knob{left:27px;top:27px}#tJ{width:78px;height:78px;bottom:16px}#tA{width:72px;height:72px;right:110px;bottom:40px}.pill{font-size:15px;padding:0 10px}}
 #map{position:fixed;top:10px;right:10px;width:150px;height:150px;border:3px solid #1d2a1f;border-radius:14px;z-index:2;pointer-events:none}
-@media(max-width:700px),(max-height:430px){#map{width:104px;height:104px;top:auto;bottom:auto;top:52px}}
 #hint{position:fixed;left:50%;bottom:68px;transform:translateX(-50%);background:#ffd84d;border:3px solid #1d2a1f;border-radius:16px;padding:6px 16px;font-weight:800;z-index:3;pointer-events:none;max-width:60vw;text-align:center}
 #hint[hidden]{display:none}
 #bagWrap{position:fixed;bottom:14px;left:0;right:0;display:flex;justify-content:center;pointer-events:none;z-index:4}
@@ -69,9 +68,26 @@ kbd{font:inherit;font-weight:800;background:#e7e2c9;border:2px solid #1d2a1f;bor
 .choices button .small{font-weight:600;font-size:14px;display:block;line-height:1.2}
 #deckWrap{position:fixed;right:12px;bottom:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:4;pointer-events:none}
 #deckWrap button{pointer-events:auto;font-size:16px;min-height:42px;padding:2px 14px;background:#bfe3ff}#deckWrap button[hidden]{display:none}
-@media(pointer:coarse){#deckWrap{bottom:158px}#mpBtn{bottom:auto!important;top:190px}#mpList{bottom:auto!important;top:236px}}
 #cross{position:fixed;left:50%;top:44%;width:46px;height:46px;margin:-23px;border:4px solid #fff;border-radius:50%;box-shadow:0 0 0 3px #17121f,inset 0 0 0 3px #17121f;pointer-events:none;z-index:2}#cross::after{content:'';position:absolute;inset:15px;border-radius:50%;background:#ff3d55}#cross[hidden]{display:none}
-#toast{width:max-content}@media(max-width:700px){#toast{top:112px;font-size:17px;max-width:94vw}}
+#toast{width:max-content;max-width:min(90vw,calc(100vw - 350px))}
+#goal{position:fixed;left:50%;top:64px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#ffd84d;border:3px solid #17121f;border-radius:16px;box-shadow:0 3px 0 #17121f;padding:4px 14px;font-weight:800;font-size:18px;line-height:1.15;pointer-events:none;z-index:2;transition:opacity .2s;max-width:min(560px,56vw)}
+#goal.off{opacity:0}#gA{display:grid;flex:none;width:24px;height:24px}
+#map{pointer-events:auto;cursor:pointer}#menuBtn{display:none}
+.stats{display:grid;gap:4px;text-align:left}.st{display:flex;justify-content:space-between;gap:12px;border-bottom:2px dashed #d9cfa8;padding:2px 4px}.st b{text-align:right}
+.tb{transition:opacity .15s,scale .15s}.tb.off{opacity:0;scale:.6;pointer-events:none}@keyframes gl{50%{box-shadow:0 0 0 9px rgba(255,216,77,.65),0 4px 0 #1d2a1f}}.tb.glow{animation:gl 1s infinite}
+body.touch .keys{display:none}
+/* telefon: kun det vigtigste på skærmen, resten ligger i menuen */
+body.fon{--mr:104px}body.fon.nomap{--mr:10px}
+body.fon .pill.sec,body.fon #bagWrap,body.fon #mpBtn,body.fon #mpList{display:none!important}
+body.fon .hud{right:70px;flex-wrap:nowrap;gap:6px}body.fon .pill{font-size:16px;padding:0 10px;height:44px;white-space:nowrap}
+body.fon #menuBtn:not([hidden]){display:grid;place-items:center;position:fixed;top:8px;right:10px;width:50px;height:46px;min-height:0;padding:0;border-radius:14px;background:#bfe3ff;z-index:3}
+body.fon #map{top:64px;right:10px;width:86px;height:86px}
+body.fon #goal,body.fon #toast{left:10px;right:var(--mr);top:64px;transform:none;width:auto;max-width:none;font-size:16px;line-height:1.2;padding:6px 12px;border-radius:14px;text-align:left}
+body.fon #deckWrap{top:162px;bottom:auto;right:10px;gap:10px}body.fon #deckWrap button{font-size:15px;min-height:44px;padding:0 12px}
+body.fon #hint{background:#fffbea;font-size:17px;max-width:calc(100vw - 24px);padding:4px 14px;width:max-content;bottom:14px}
+body.touch #hint{bottom:180px}
+body.fon .card{padding:14px 14px 18px;border-radius:20px}body.fon .card h2{font-size:24px}
+@media(max-height:430px){body.touch #hint{bottom:14px;max-width:calc(100vw - 400px);line-height:1.15}body.fon #goal,body.fon #toast{right:auto;max-width:calc(100vw - 130px)}body.fon #deckWrap{top:auto;bottom:14px;right:auto;left:50%;transform:translateX(-50%);flex-direction:row}body.touch #hint{bottom:66px}}
 #faint{position:fixed;inset:0;z-index:8;display:grid;place-items:center;touch-action:none;cursor:pointer;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,61,85,.62) 0 9deg,rgba(255,216,77,.62) 9deg 18deg)}#faint[hidden]{display:none}
 .fb{background:#fffbea;border:6px solid #17121f;border-radius:28px;padding:18px 26px;text-align:center;box-shadow:0 10px 0 #17121f;max-width:min(520px,92vw);transform:rotate(-1.5deg)}
 .ft{font:400 clamp(34px,8vw,58px)/1 Bangers,"Baloo 2",Impact,sans-serif;color:#ff3d55;-webkit-text-stroke:2px #17121f;letter-spacing:1px}
@@ -86,6 +102,8 @@ kbd{font:inherit;font-weight:800;background:#e7e2c9;border:2px solid #1d2a1f;bor
 <div class="hud" id="hud"></div>
 <canvas id="map" width="150" height="150" hidden></canvas>
 <div id="hint" hidden></div>
+<div id="goal" class="off"><i id="gA"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2l8 18-8-5-8 5z" fill="#ff3d55" stroke="#17121f" stroke-width="2.4" stroke-linejoin="round"/></svg></i><span id="gT"></span></div>
+<button id="menuBtn" hidden aria-label="Menu"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 6h16M4 12h16M4 18h16" stroke="#17121f" stroke-width="3.4" stroke-linecap="round"/></svg></button>
 <div id="toast"></div>
 
 <div class="over" id="start" hidden>
@@ -169,11 +187,12 @@ function waterMat(isl,shoreZ){const N=Math.max(1,isl.length),arr=isl.length?isl.
     float fo=step(s2,1.05)+step(abs(s2-2.35-.5*sin(uT*1.1)),.16)*step(.35,vn(q*1.1+3.));c=mix(c,vec3(1.),clamp(fo,0.,1.));
     diffuseColor.rgb=c;`);}});}
 /* græs og sand: malede pletter og penselstrøg i stedet for én flad farve */
+const uSnow={value:0},uWet={value:0};
 function groundMat(a,b,l,key){const C=c=>{const k=new THREE.Color(c);return`vec3(${k.r.toFixed(3)},${k.g.toFixed(3)},${k.b.toFixed(3)})`;};
-  return TM({color:'#ffffff'},{rim:false,key:'gr'+key,fx:s=>{worldPos(s);s.fragmentShader='varying vec3 vW;\n'+NOISE+s.fragmentShader.replace('#include <color_fragment>',`
+  return TM({color:'#ffffff'},{rim:false,key:'gr'+key,fx:s=>{worldPos(s);s.uniforms.uSnow=uSnow;s.uniforms.uWet=uWet;s.fragmentShader='varying vec3 vW;uniform float uSnow,uWet;\n'+NOISE+s.fragmentShader.replace('#include <color_fragment>',`
     vec2 q=vW.xz;float n=vn(q*.16)*.6+vn(q*.47+7.)*.3+vn(q*1.9)*.1;vec3 c=${C(a)};c=mix(c,${C(b)},step(n,.42));c=mix(c,${C(l)},step(.6,n));
     float near=1.-smoothstep(30.,60.,length(vViewPosition));vec2 g=q*vec2(1.7,1.);vec2 id=floor(g),f=fract(g)-.5;vec2 r=h2(id);f+=(r-.5)*.5;
-    c=mix(c,c*.8,near*step(.55,r.x)*step(abs(f.x+f.y*f.y*.6),.035)*step(abs(f.y),.17));diffuseColor.rgb=c;`);}});}
+    c=mix(c,c*.8,near*step(.55,r.x)*step(abs(f.x+f.y*f.y*.6),.035)*step(abs(f.y),.17));c*=1.-.16*uWet;c=mix(c,mix(vec3(.8,.9,1.),vec3(.97,.99,1.),step(.45,n)),step(vn(q*.8+3.)*.55+n*.45,uSnow*.72)*step(.02,uSnow));diffuseColor.rgb=c;`);}});}
 const GRASS=groundMat('#5cb84a','#48a23f','#7fd057','g'),SAND=groundMat('#ffe19a','#f5cf7c','#fff0bd','s'),STONE=groundMat('#c9c0ae','#b5ab98','#dcd4c3','t');
 /* bløde, skæve former til øer og lysninger */
 function blobGeo(r0,r1,h,seg,wob,sd){const g=new THREE.CylinderGeometry(r0,r1,h,seg,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);if(Math.hypot(x,z)<.01)continue;const a=Math.atan2(z,x),k=1+wob*(Math.sin(a*3+sd)*.5+Math.sin(a*5+sd*2)*.3+Math.sin(a*8+sd*3)*.2);p.setX(i,x*k);p.setZ(i,z*k);}g.computeVertexNormals();return g;}
@@ -219,10 +238,10 @@ const cloudTex=[0,1,2].map(k=>canvasTex(512,256,(x)=>{const B=[[[120,170,60],[20
   x.fillStyle='rgba(120,170,215,.55)';for(let i=0;i<52;i++)for(let j=0;j<6;j++){x.beginPath();x.arc(i*10+(j%2)*5,214-j*9,3.6-j*.5,0,7);x.fill();}x.restore();x.restore();x.fillStyle='#1b2a4a';x.fillRect(B[0][0]-40,210,B[B.length-1][0]-B[0][0]+80,6);}));
 const sunTex=canvasTex(256,256,x=>{x.translate(128,128);for(let i=0;i<14;i++){x.rotate(Math.PI/7);x.fillStyle=i%2?'#fff3a8':'#ffd23f';x.beginPath();x.moveTo(-15,-58);x.lineTo(0,i%2?-122:-100);x.lineTo(15,-58);x.fill();}x.fillStyle='#1b2a4a';x.beginPath();x.arc(0,0,62,0,7);x.fill();x.fillStyle='#ffe14d';x.beginPath();x.arc(0,0,56,0,7);x.fill();x.fillStyle='#fff6c2';x.beginPath();x.arc(-16,-18,20,0,7);x.fill();});
 function makeSky(sc){const g=new THREE.Group();sc.add(g);
-  const dome=new THREE.Mesh(new THREE.SphereGeometry(480,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'varying vec3 p;void main(){float h=normalize(p).y;vec3 a=vec3(.78,.94,1.),b=vec3(.42,.79,.98),c=vec3(.13,.5,.9);vec3 k=mix(a,b,smoothstep(.0,.16,h));k=mix(k,c,smoothstep(.14,.62,h));gl_FragColor=vec4(floor(k*26.+.5)/26.,1.);}'}));dome.renderOrder=-10;g.add(dome);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(480,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{uG:{value:0},uGC:{value:new THREE.Color('#9fb0bf')}},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec3 p;uniform float uG;uniform vec3 uGC;void main(){float h=normalize(p).y;vec3 a=vec3(.78,.94,1.),b=vec3(.42,.79,.98),c=vec3(.13,.5,.9);vec3 k=mix(a,b,smoothstep(.0,.16,h));k=mix(k,c,smoothstep(.14,.62,h));k=mix(k,uGC*mix(1.,.72,smoothstep(0.,.5,h)),uG*.85);gl_FragColor=vec4(floor(k*26.+.5)/26.,1.);}'}));dome.renderOrder=-10;g.add(dome);
   const pl=(t,az,el,w,h)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,fog:false,depthWrite:false}));const d=420;m.position.set(Math.sin(az)*Math.cos(el)*d,Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);m.lookAt(0,0,0);m.renderOrder=-9;g.add(m);return m;};
-  pl(sunTex,.7,.42,100,100);const cl=[];for(let i=0;i<15;i++)cl.push(pl(cloudTex[i%3],i/15*6.283+(i%2)*.15,.07+((i*7)%5)*.055,130+(i%4)*32,65+(i%4)*16));
+  g.userData.dome=dome.material;g.userData.sun=pl(sunTex,.7,.42,100,100);const cl=g.userData.cl=[];for(let i=0;i<15;i++)cl.push(pl(cloudTex[i%3],i/15*6.283+(i%2)*.15,.07+((i*7)%5)*.055,130+(i%4)*32,65+(i%4)*16));
   g.userData.up=c=>{g.position.set(c.x,0,c.z);cl.forEach((m,i)=>m.position.y+=Math.sin(uT.value*.3+i)*.004);};return g;}
 
 /* ---------- POW! og røg ---------- */
@@ -462,13 +481,13 @@ function reset(h){hero=h;if(player&&player.parent)player.parent.remove(player);p
   byr=0;won=0;hearts=5;career=null;spawnAnimals();makePoObj();fruits.forEach((f,i)=>f.visible=!(G.fpick&&G.fpick[i]));hud();}
 
 /* ---------- HUD ---------- */
-function hud(){const pl=x=>`<div class="pill">${x}</div>`,coin=`<span class="coin"></span>${byr}&nbsp;byr`;
-  const pw=G.fruits&&G.fruits.length?pl('Kræfter: '+G.fruits.map(f=>FRUITS[f].name.replace('frugt','')).join(', ')):'';
+function hud(){const pl=(x,s)=>`<div class="pill${s?' sec':''}">${x}</div>`,coin=`<span class="coin"></span>${byr}&nbsp;byr`;
+  const pw=G.fruits&&G.fruits.length?pl('Kræfter: '+G.fruits.map(f=>FRUITS[f].name.replace('frugt','')).join(', '),1):'';
   $('bagN').textContent=G.pack&&G.pack.length?'('+G.pack.length+')':'';
-  if(mode==='board'&&board){$('hud').innerHTML=pl(coin)+pl(`<span class="hearts">${'♥'.repeat(Math.max(0,board.bh))+'♡'.repeat(Math.max(0,5-Math.max(0,board.bh)))}</span>`)+pl(`Fjender: ${board.en.filter(m=>m.hp>0).length}`)+pw;return;}
-  const cp=cap();if(cp){$('hud').innerHTML=pl(coin)+pl('Om bord hos '+esc(cp.nm||'din ven'))+pl(`<span class="hearts">♥</span> Skib ${Math.max(0,Math.ceil(S.hp))}/${shipMax()}`)+pw;return;}
-  if(mode==='sea'||mode==='island'){$('hud').innerHTML=pl(coin)+pl(isPirate()?`Dusør ${G.bounty}`:`Rang: ${rankName()}`)+pl(`Mandskab ${G.crew}`)+pl(`<span class="hearts">♥</span> Skib ${Math.max(0,Math.ceil(S.hp))}/${shipMax()}`)+pw;return;}
-  $('hud').innerHTML=pl(coin)+(career?pl(career):pl(`Skib <span class="bar"><i style="width:${Math.min(100,byr/10)}%"></i></span>`))+pl(`Områder ${won}/10`)+pl(`<span class="hearts">${'♥'.repeat(Math.max(0,hearts))+'♡'.repeat(5-Math.max(0,hearts))}</span>`)+pw;}
+  if(mode==='board'&&board){$('hud').innerHTML=pl(coin)+pl(`<span class="hearts">${'♥'.repeat(Math.max(0,board.bh))+'♡'.repeat(Math.max(0,5-Math.max(0,board.bh)))}</span>`)+pl(`Fjender: ${board.en.filter(m=>m.hp>0).length}`,1)+pw;return;}
+  const cp=cap();if(cp){$('hud').innerHTML=pl(coin)+pl('Om bord hos '+esc(cp.nm||'din ven'),1)+pl(`<span class="hearts">♥</span> Skib ${Math.max(0,Math.ceil(S.hp))}/${shipMax()}`)+pw;return;}
+  if(mode==='sea'||mode==='island'){$('hud').innerHTML=pl(coin)+pl(isPirate()?`Dusør ${G.bounty}`:`Rang: ${rankName()}`,1)+pl(`Mandskab ${G.crew}`,1)+pl(`<span class="hearts">♥</span> Skib ${Math.max(0,Math.ceil(S.hp))}/${shipMax()}`)+pw;return;}
+  $('hud').innerHTML=pl(coin)+(career?pl(career,1):pl(`Skib <span class="bar"><i style="width:${Math.min(100,byr/10)}%"></i></span>`,1))+pl(`Områder ${won}/10`,1)+pl(`<span class="hearts">${'♥'.repeat(Math.max(0,hearts))+'♡'.repeat(5-Math.max(0,hearts))}</span>`)+pw;}
 let toastT=0;function toast(m,s=2.8){$('toast').textContent=m;$('toast').classList.add('on');toastT=s;}
 let ac=null;function beep(f,d=.1,type='square',v=.05){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.value=f;gn.gain.value=v;gn.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(gn);gn.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
 
@@ -477,7 +496,7 @@ addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return
 const KM={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',Space:'j',KeyJ:'a',KeyK:'a',Enter:'a'};
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=KM[e.code];if(!k)return;e.preventDefault();if(k==='a'&&!e.repeat)wantHit=true;keys[k]=true;});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=false;});
-let wantHit=false,stick={x:0,z:0};
+let jUp=false,wantHit=false,stick={x:0,z:0};
 $('c').addEventListener('mousedown',()=>{if(running)wantHit=true;});
 if(TOUCH){$('touch').classList.add('on');
   const zone=$('stickZone'),base=$('stick'),knob=$('knob');let id=null;
@@ -487,7 +506,7 @@ if(TOUCH){$('touch').classList.add('on');
   zone.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e);});
   for(const ev of['pointerup','pointercancel'])zone.addEventListener(ev,e=>{if(e.pointerId!==id)return;id=null;stick={x:0,z:0};knob.style.transform='';});
   const btn=(el,on,off)=>{el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);on();e.preventDefault();});for(const ev of['pointerup','pointercancel'])el.addEventListener(ev,off);};
-  btn($('tJ'),()=>keys.j=true,()=>keys.j=false);btn($('tA'),()=>wantHit=true,()=>{});}
+  btn($('tJ'),()=>{keys.j=true;jUp=false;if(mode==='island')wantHit=true;},()=>jUp=true);btn($('tA'),()=>wantHit=true,()=>{});}
 
 /* ---------- start-billeder af figurerne ---------- */
 function portrait(make){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(240,280);
@@ -684,14 +703,14 @@ Object.assign(sun2.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far
 const BOUND=360;
 const seaP=add(sea,new THREE.PlaneGeometry(2600,2600),'#1f7fd0',0,0,0,{r:[-Math.PI/2,0,0],shadow:false});seaP.receiveShadow=true;
 const ISL=[
-  {id:'home',k:'home',x:0,z:0,r:18,name:'Skovøen'},{id:'shop',k:'shop',x:55,z:-45,r:9,name:'Hatteøen'},
-  {id:'v1',k:'village',x:-60,z:25,r:10,name:'Fiskerlejet'},{id:'v2',k:'village',x:75,z:22,r:10,name:'Kokosbyen'},
-  {id:'v3',k:'village',x:-25,z:95,r:10,name:'Mågeby'},{id:'v4',k:'village',x:30,z:-115,r:10,name:'Klippebyen'},
+  {id:'home',k:'home',x:0,z:0,r:18,name:'Skovøen'},{id:'shop',k:'shop',x:55,z:-45,r:12,name:'Hatteøen'},
+  {id:'v1',k:'village',x:-60,z:25,r:15,name:'Fiskerøen'},{id:'v2',k:'village',x:75,z:22,r:15,name:'Kokosøen'},
+  {id:'v3',k:'village',x:-25,z:95,r:15,name:'Mågeøen'},{id:'v4',k:'village',x:30,z:-115,r:15,name:'Klippeøen'},
   {id:'f1',k:'fort',x:-105,z:-35,r:11},{id:'f2',k:'fort',x:95,z:90,r:11},{id:'f3',k:'fort',x:-60,z:-120,r:11},{id:'f4',k:'fort',x:138,z:-20,r:11},
   {id:'m1',k:'market',x:-132,z:78,r:4.5,name:'Skjult marked',sells:['ild','klinge']},{id:'m2',k:'market',x:122,z:-118,r:4.5,name:'Skjult marked',sells:['sten','is']},
   {id:'t1',k:'treasure',x:22,z:128,r:5,name:'Skatteøen',fruit:'gummi'},{id:'t2',k:'treasure',x:-142,z:-92,r:5,name:'Lille skatteø',fruit:'sten'},{id:'t3',k:'treasure',x:150,z:140,r:5,name:'Fjerne skatteø',fruit:'ild'}];
 ISL.forEach(I=>{if(I.id!=='home'){I.x=Math.max(-335,Math.min(335,Math.round(I.x*2.4)));I.z=Math.max(-335,Math.min(335,Math.round(I.z*2.4)));}});
-ISL.push({id:'v5',k:'village',x:-290,z:-150,r:10,name:'Palmebyen'},{id:'v6',k:'village',x:140,z:150,r:10,name:'Bådebyen'},
+ISL.push({id:'v5',k:'village',x:-290,z:-150,r:15,name:'Palmeøen'},{id:'v6',k:'village',x:140,z:150,r:15,name:'Bådeøen'},
   {id:'f5',k:'fort',x:-200,z:300,r:11},{id:'f6',k:'fort',x:20,z:-170,r:11},
   {id:'m3',k:'market',x:-120,z:-210,r:4.5,name:'Skjult marked',sells:['gummi','klinge']},
   {id:'t4',k:'treasure',x:-330,z:20,r:5,name:'Gemte ø',fruit:'klinge'},{id:'t5',k:'treasure',x:300,z:100,r:5,name:'Isøen',fruit:'is'});
@@ -703,7 +722,7 @@ function buildIslands(){
     const nP=Math.max(1,Math.round(I.r/3));for(let i=0;i<nP;i++){const a=i/nP*Math.PI*2+I.x;palm(g,Math.cos(a)*I.r*.6,Math.sin(a)*I.r*.6,I.r<6?.7:1);}
     if(I.k==='home'){for(let i=0;i<14;i++){const a=i*2.4,d=4+(i%4)*3;add(g,CYL(.3,.4,2,6),'#6b4a2e',Math.cos(a)*d,1.7,Math.sin(a)*d);add(g,SPH(1.5,12),i%2?'#2fa045':'#46ad3e',Math.cos(a)*d,3.4,Math.sin(a)*d,{line:.05});add(g,SPH(1,10),'#7ed957',Math.cos(a)*d+.3,4.25,Math.sin(a)*d+.3,{line:.05});}
       add(g,BOX(3,.3,9),'#8a6a48',0,.5,I.r+4);}
-    if(I.k==='village'){hut(g,-2,1,'#c0652a');hut(g,2.5,-1.5,'#3a8dde');hut(g,.5,3,'#d3262e');}
+    if(TOWNS[I.id]&&I.k==='village'){const n=TOWNS[I.id].length,C=[['#c0652a','#e2334f','#ff9f1c'],['#3a8dde','#2a5cc9','#38b6ff'],['#7a3fd1','#ff5c8a','#b07bff']];for(let i=0;i<n;i++){const a=i/n*6.283+I.x,x=Math.cos(a)*6.6,z=Math.sin(a)*6.6;hut(g,x-1.5,z+.6,C[i][0]);hut(g,x+1.6,z-.7,C[i][1]);hut(g,x+.4,z+2.4,C[i][2]);}}
     if(I.k==='shop'){add(g,CYL(2.4,2.8,2.6,8),'#ffd84d',0,1.9,0,{line:.03});add(g,new THREE.ConeGeometry(3.2,2.2,8),'#e2334f',0,4.3,0);
       const sh=makeHat('svaerd');sh.scale.setScalar(3);sh.position.set(0,5.4,0);g.add(sh);}
       if(I.k==='market'){add(g,new THREE.ConeGeometry(1.8,2.6,6),'#3b2a4a',0,1.9,0,{line:.03});add(g,SPH(.35,8),'#9b3fd1',1.6,.9,1);
@@ -736,15 +755,15 @@ function leaveSea(){toForest(0,SHORE+4,'Du er tilbage i skoven. Gå ud på broen
 const CELL=18,MAPN=BOUND*2/CELL,cellOf=(x,z)=>{const i=Math.floor((x+BOUND)/CELL),j=Math.floor((z+BOUND)/CELL);return i<0||j<0||i>=MAPN||j>=MAPN?-1:j*MAPN+i;};
 let seen=new Uint8Array(MAPN*MAPN);
 function reveal(){let ch=0;for(let dx=-54;dx<=54;dx+=18)for(let dz=-54;dz<=54;dz+=18){if(dx*dx+dz*dz>54*54)continue;const c=cellOf(S.x+dx,S.z+dz);if(c>=0&&!seen[c]){seen[c]=1;ch=1;}}return ch;}
-function drawMap(){const c=$('map'),x=c.getContext('2d'),w=c.width,k=w/(2*BOUND);x.clearRect(0,0,w,w);
+function drawMap(c=$('map'),big){const x=c.getContext('2d'),w=c.width,k=w/(2*BOUND);x.clearRect(0,0,w,w);
   x.fillStyle='#1d3d5c';x.fillRect(0,0,w,w);x.fillStyle='#5fb0e6';
   for(let j=0;j<MAPN;j++)for(let i=0;i<MAPN;i++)if(seen[j*MAPN+i])x.fillRect(i*CELL*k,j*CELL*k,CELL*k+.5,CELL*k+.5);
   for(const I of ISL){const ci=cellOf(I.x,I.z);if(ci<0||!seen[ci])continue;if(I.k==='market'&&!I.st.found)continue;
     x.fillStyle=I.k==='fort'?(I.st.hp<=0?'#7cbc3c':'#e2334f'):I.k==='shop'?'#ffd84d':I.k==='market'?'#9b3fd1':I.k==='treasure'?(I.st.done?'#e8d496':'#f2b51b'):'#5fa865';
-    x.beginPath();x.arc((I.x+BOUND)*k,(I.z+BOUND)*k,Math.max(3,I.r*k),0,7);x.fill();}
+    x.beginPath();x.arc((I.x+BOUND)*k,(I.z+BOUND)*k,Math.max(3,I.r*k),0,7);x.fill();if(big&&I.k!=='fort'){x.font='800 19px "Baloo 2",sans-serif';x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#1d3d5c';x.lineWidth=5;const px=Math.max(60,Math.min(w-60,(I.x+BOUND)*k)),py=(I.z+BOUND)*k-Math.max(9,I.r*k+6);x.strokeText(I.name,px,py);x.fillText(I.name,px,py);x.textAlign='left';}}
   for(const e of enemies)if(e.st!=='sink'&&Math.hypot(e.x-S.x,e.z-S.z)<120){x.fillStyle=e.st==='beaten'?'#fff':'#ff3b3b';x.fillRect((e.x+BOUND)*k-2,(e.z+BOUND)*k-2,4,4);}
-  x.save();x.translate((S.x+BOUND)*k,(S.z+BOUND)*k);x.rotate(-S.dir+Math.PI);x.fillStyle='#fff';x.strokeStyle='#1d2a1f';x.lineWidth=1.5;x.beginPath();x.moveTo(0,-6);x.lineTo(4,5);x.lineTo(-4,5);x.closePath();x.fill();x.stroke();x.restore();
-  const pct=Math.round(seen.reduce((a,b)=>a+b,0)/seen.length*100);x.fillStyle='#fffbea';x.font='800 12px "Baloo 2",sans-serif';x.fillText('Havkort '+pct+'%',5,w-6);}
+  x.save();x.translate((S.x+BOUND)*k,(S.z+BOUND)*k);x.rotate(-S.dir+Math.PI);if(big)x.scale(2.2,2.2);x.fillStyle='#fff';x.strokeStyle='#1d2a1f';x.lineWidth=1.5;x.beginPath();x.moveTo(0,-6);x.lineTo(4,5);x.lineTo(-4,5);x.closePath();x.fill();x.stroke();x.restore();
+  const pct=Math.round(seen.reduce((a,b)=>a+b,0)/seen.length*100);x.fillStyle='#fffbea';x.font=`800 ${big?24:12}px "Baloo 2",sans-serif`;x.fillText('Havkort '+pct+'%',5,w-6);}
 
 /* ---------- paneler ---------- */
 function panel(title,text,btns){running=false;keys={};$('ship').hidden=false;
@@ -873,7 +892,7 @@ function seaUpdate(dt){T+=dt;seaTime+=dt;if(toastT>0&&(toastT-=dt)<=0)$('toast')
   near=null;const KEYN=TOUCH?'LAND':'mellemrum';
   for(const I of ISL)if((I.k!=='fort'||I.st.hp<=0)&&!(I.k==='market'&&!I.st.found)&&Math.hypot(S.x-I.x,S.z-I.z)<I.r+11){near={I,t:`Tryk ${KEYN}: ${I.k==='fort'?'gå ind i det erobrede fort':'gå i land på '+I.name}`};}
   for(const e of enemies){const dd=Math.hypot(S.x-e.x,S.z-e.z);if(e.st==='beaten'&&dd<12)near={e,t:`Tryk ${KEYN}: gå om bord på det besejrede skib`};if(e.st==='crippled'&&dd<13)near={e,board:1,t:`Tryk ${KEYN}: entre skibet og kæmp!`};}
-  const hn=D.stn==='walk'&&deckNear||near;$('hint').hidden=!hn;if(hn)$('hint').textContent=hn.t;
+  const hn=D.stn==='walk'&&deckNear||near;$('hint').hidden=!hn;if(hn)setHint(hn.t);
   if(keys.j&&!prevJ&&near){keys.j=false;near.e?(near.board?startBoard(near.e):openBeaten(near.e)):landOn(near.I);}
   prevJ=keys.j;
   if((saveT-=dt)<=0){saveT=5;save();drawMap();}
@@ -930,82 +949,104 @@ function makeVillager(shirt,hat,skin='#e7c29a'){const g=new THREE.Group();
 function villagerPanel(I,q,gone){const st=I.st,max=(st.tries||0)>=5||st.robbed;
   return panel(q.n,`<p>${PERS[q.p].hi}</p>${mateInfo(q)}`+(isPirate()?'<p class="small">Gode sørøvere har størst chance for at få folk med.</p>':'')+(st.robbed?`<p class="small">${q.n} er sur, fordi du røvede landsbyen.</p>`:max?'<p class="small">Du har spurgt mange gange her. Prøv en anden ø.</p>':''),
     [{t:isPirate()?`Spørg, om ${q.n} vil være med`:`Prøv at hverve ${q.n} som soldat`,dis:max,fn:()=>{const t=recruit(I,crewChance(),q);if(q.gone)gone();panel(q.n,t,[]);}}]);}
+/* store øer: hver ø kan have flere byer med deres egne folk, og stier fra broen til byerne */
+const TOWNS={v1:['Fiskerlejet','Nethavn'],v2:['Kokosbyen','Bananby','Strandby'],v3:['Mågeby','Fyrbyen'],v4:['Klippebyen','Bjergby','Grottedal'],v5:['Palmebyen','Junglelund'],v6:['Bådebyen','Sejlby','Krabbeby'],shop:['Hatteby']};
+const TSPOT=[null,[[-17,2]],[[-19,6],[18,-14]],[[-24,8],[23,3],[0,-25]]],FR=18;
 function buildLand(I){
-  if(landG)isc.remove(landG);
-  const LR={village:20,shop:17,market:14,treasure:15,fort:18}[I.k]||15,st=I.st;
+  if(landG){isc.remove(landG);landG.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose();});}
+  const LR={village:46,shop:32,market:23,treasure:30,fort:33}[I.k]||24,st=I.st,sd=I.x*.37+I.z*.11;
   const g=new THREE.Group();isc.add(g);landG=g;
-  const L={I,LR,g,obs:[],npcs:[],act:[]};land=L;
+  const names=TOWNS[I.id]||[],towns=names.map((name,i)=>{const [x,z]=TSPOT[names.length][i],ts=i?(st['t'+i]||(st['t'+i]={})):st;return{id:I.id+i,k:'village',name,x,z,st:ts};});
+  const L={I,LR,g,obs:[],npcs:[],act:[],towns,paths:[],pond:null};land=L;
+  /* øen deles i felter, så kun det, man kan se, skal tegnes */
+  const CH={},ch=(x,z)=>{const k=Math.floor(x/16)+'_'+Math.floor(z/16);if(!CH[k]){CH[k]=new THREE.Group();g.add(CH[k]);}return CH[k];};
+  let rs=Math.abs(Math.round(sd*97))+7;const rr=()=>(rs=(rs*16807+11)%2147483647)/2147483647;
   add(g,new THREE.PlaneGeometry(500,500),waterMat([{x:0,z:0,r:LR+1.9}]),0,-.15,0,{r:[-Math.PI/2,0,0],shadow:false}).receiveShadow=true;
-  add(g,blobGeo(LR+1.6,LR+2.6,1,56,.025,LR),SAND,0,-.45,0,{shadow:false}).receiveShadow=true;
-  add(g,blobGeo(LR*.86,LR*.97,1.1,56,.05,LR+2),GRASS,0,-.43,0,{shadow:false}).receiveShadow=true;
-  // palmer rundt langs kysten (ikke ved broen i syd)
-  for(let i=0;i<16;i++){const a=i/16*Math.PI*2+.15;if(Math.abs(a-Math.PI/2)<.45)continue;const x=Math.cos(a)*LR*.9,z=Math.sin(a)*LR*.9;palm(g,x,z,1.0);L.obs.push({x,z,r:.6});}
+  add(g,blobGeo(LR+1.6,LR+2.6,1,72,.025,LR),SAND,0,-.45,0,{shadow:false}).receiveShadow=true;
+  add(g,blobGeo(LR*.9,LR*.97,1.1,72,.05,LR+2),GRASS,0,-.43,0,{shadow:false}).receiveShadow=true;
+  const solid=(x,z,r)=>L.obs.push({x,z,r});
+  const path=(x1,z1,x2,z2,w=2.6)=>{const l=Math.hypot(x2-x1,z2-z1);add(g,BOX(w,.06,l),SAND,(x1+x2)/2,.12,(z1+z2)/2,{r:[0,Math.atan2(x2-x1,z2-z1),0],shadow:false}).receiveShadow=true;add(g,CYL(w/2,w/2,.06,16),SAND,x2,.12,z2,{shadow:false}).receiveShadow=true;L.paths.push([x1,z1,x2,z2]);};
+  const onPath=(x,z,r)=>L.paths.some(([a,b,c,d])=>{const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1)));return Math.hypot(x-a-u*t,z-b-v*t)<r;});
+  const house=(x,z,c,ry=0,s=1.65)=>{const p=pivot(ch(x,z),x,.1-.5*s,z);p.rotation.y=ry;p.scale.setScalar(s);hut(p,0,0,c);solid(x,z,2);};
+  const tree=(x,z,s)=>{const p=ch(x,z);add(p,CYL(.22*s,.32*s,1.7*s,7),'#7a4a26',x,.8*s,z,{line:.06});for(const [a,b,c,r,k] of[[0,2.5,0,1.25,'#2f9440'],[.7,2.1,.3,.8,'#3fae4a'],[-.65,2.2,.25,.8,'#3fae4a'],[.1,3.2,.1,.8,'#7fd057']])add(p,SPH(r*s,9),k,x+a*s,b*s,z+c*s,{line:.05});solid(x,z,.55*s);};
   // bro og skib
   add(g,BOX(2.6,.25,10),'#8a6a48',0,.12,LR+1.2).receiveShadow=true;
-  for(let z=LR-2;z<LR+6;z+=2.6)for(const s of[-1,1])add(g,CYL(.14,.14,1.3,6),'#6a4a2e',s*1.25,-.3,z);
-  for(let i=0;i<LR*2.2;i++){const a=i*2.399,d=LR*.8*Math.sqrt((i+.5)/(LR*2.2)),x=Math.cos(a)*d,z=Math.sin(a)*d;if(I.k==='fort'&&d<LR*.8)continue;if(i%8===3)bush(g,x,.05,z,.55);else flower(g,x,.1,z,['#ff5c8a','#ffffff','#ff9f1c','#b07bff'][i%4],1);}
-  bake(g);
+  for(let z=LR-2;z<LR+6;z+=2.6)for(const s of[-1,1])add(ch(0,z),CYL(.14,.14,1.3,6),'#6a4a2e',s*1.25,-.3,z);
   const sh=makeShip(SLV(),SFAC(),2);sh.userData.bar.visible=false;sh.position.set(4.6,-.3,LR+4);g.add(sh);L.ship=sh;
-  const tag=(o,t,y=2.4)=>{const l=label(t,300);l.position.set(0,y,0);l.scale.multiplyScalar(.55);o.add(l);};
+  const tag=(o,t,y=2.4)=>{const l=label(t,300);l.position.set(0,y,0);l.scale.multiplyScalar(.55);o.add(l);const n=L.npcs.find(n=>n.g===o);if(n)n.tag=l;};
   const npc=(m,x,z,label_,wander,fn,r=2.6)=>{m.position.set(x,0,z);g.add(m);const n={g:m,x,z,hx:x,hz:z,wander,t:rnd()*3,tx:x,tz:z,dir:rnd()*6,walk:0,label:label_,fn,r};L.npcs.push(n);L.act.push(n);return n;};
-  const solid=(x,z,r)=>L.obs.push({x,z,r});
-  if(I.k==='village'){
-    [[-9,-6,'#c0652a'],[8,-8,'#3a8dde'],[-4,-13,'#d3262e'],[11,3,'#7a3fd1']].forEach(([x,z,c])=>{hut(g,x,z,c);solid(x,z,1.8);});
-    add(g,CYL(.9,1,.7,12),'#9a958e',0,.35,2).castShadow=true;add(g,CYL(.7,.7,.2,12),'#3d8fd1',0,.7,2);solid(0,2,1.1);
-    const e=npc(makeVillager('#e0b030','#8a5a32'),0,-3.5,'Landsbyens ældste',false,()=>islandPanel(I));tag(e.g,'Ældste');
-    const nms=[['#d3262e','#fff'],['#2f7a36',null],['#7a3fd1','#e8d496']];
-    for(let i=0;i<(isPirate()&&st.robbed?1:3);i++){const [c,h]=nms[i];st.c=st.c||[genMate(),genMate(),genMate()];const q=st.c[i];if(!q||q.gone)continue;const v=npc(makeMate(q),-6+i*6,-1+i*2,'snak med '+q.n,true,()=>villagerPanel(I,q,()=>{v.gone=true;v.g.visible=false;}));tag(v.g,q.n);}
-  }
+  const chestAt=(x,z,label_,key,msg,n)=>{const chest=new THREE.Group();chest.position.set(x,0,z);g.add(chest);add(chest,BOX(1.5,.9,1),'#8a5a32',0,.45,0,{line:.04});
+    const lid=pivot(chest,0,.9,-.5);add(lid,BOX(1.55,.35,1.05),'#a8743c',0,.12,.5);add(chest,BOX(1.58,.15,1.08),'#e0b030',0,.9,0);if(st[key])lid.rotation.x=-1.1;solid(x,z,1.2);
+    L.act.push({g:chest,x,z,verb:'ÅBN',label:label_,r:2.8,fn:()=>{if(st[key]){toast('Kisten er tom.');return;}st[key]=1;const b=gain(n);lid.rotation.x=-1.1;beep(784,.1);beep(1046,.2);hud();save();toast(msg.replace('#',b),3.5);}});};
+  const fruitAt=(x,z,f)=>{const m=add(g,SPH(.4),FRUITS[f].col,x,1.1,z,{line:.08});add(m,CYL(.03,.03,.3,5),'#2f7a36',0,.45,0);
+    const it={g:m,x,z,verb:'TAG',label:'en mærkelig frugt',r:2.4,bob:true,fn:()=>giveFruit(f,()=>{st.fruitDone=1;it.gone=true;m.visible=false;if(it.lab)it.lab.visible=false;})};L.act.push(it);
+    const ll=label('Frugt!',240);ll.position.set(x,2.8,z);ll.scale.multiplyScalar(.5);g.add(ll);it.lab=ll;};
+  // stier
+  const hub=LR*.42;path(0,LR-3,0,hub);
+  if(I.k==='shop')path(0,hub,0,-3);else if(I.k==='fort')path(0,hub,0,9);
+  for(const t of towns)path(0,hub,t.x,t.z+(names.length===3&&t.x===0?6:2));
+  // byerne
+  const ROOF=[['#c0652a','#e2334f','#ff9f1c'],['#3a8dde','#2a5cc9','#38b6ff'],['#7a3fd1','#ff5c8a','#b07bff']];
+  const used=new Set(towns.flatMap(t=>(t.st.c||[]).map(q=>q.n)));
+  towns.forEach((t,ti)=>{const {x:X,z:Z}=t;add(g,CYL(8,8,.08,36),STONE,X,.13,Z,{shadow:false}).receiveShadow=true;
+    const nH=7;for(let i=0;i<nH;i++){const a=Math.PI*(.86+i/(nH-1)*1.28),x=X+Math.cos(a)*8.6,z=Z+Math.sin(a)*8.6;if(onPath(x,z,3))continue;house(x,z,ROOF[ti][i%3],Math.atan2(X-x,Z-z));}
+    if(ti===0){const p=ch(X,Z);add(p,CYL(.9,1,.7,12),'#9a958e',X,.45,Z,{line:.05});add(p,CYL(.7,.7,.1,12),'#3d8fd1',X,.8,Z);for(const s of[-1,1])add(p,CYL(.07,.07,1.7,6),'#6a4a2e',X+s*.8,1.4,Z);add(p,new THREE.ConeGeometry(1.4,.8,4),'#c0652a',X,2.5,Z,{r:[0,Math.PI/4,0],line:.05});solid(X,Z,1.2);}
+    if(ti===1){const p=ch(X,Z-12);for(let i=0;i<5;i++)add(p,CYL(1.25-i*.14,1.39-i*.14,1.7,14),i%2?'#ffffff':'#e2334f',X,.9+i*1.7,Z-12.6,{line:.03});add(p,CYL(1,1,.2,14),'#1d2a1f',X,8.7,Z-12.6);add(p,CYL(.55,.55,.9,10),'#fff3a0',X,9.2,Z-12.6,{line:.06});add(p,new THREE.ConeGeometry(.95,.9,14),'#e2334f',X,10.1,Z-12.6,{line:.05});solid(X,Z-12.6,1.7);}
+    if(ti===2){const p=ch(X+3,Z);add(p,CYL(1,1.6,4.4,8),'#fff0cc',X,2.2,Z-1,{line:.03});add(p,new THREE.ConeGeometry(1.35,1.5,8),'#7a3fd1',X,5.1,Z-1,{line:.04});solid(X,Z-1,2);
+      const w=pivot(g,X,4.2,Z+.35);w.userData.dyn=1;for(let i=0;i<4;i++){const s=pivot(w,0,0,0);s.rotation.z=i*Math.PI/2;for(const m of[add(s,BOX(.12,2.7,.08),'#6a4a2e',0,1.3,0),add(s,BOX(.7,1.9,.05),'#ffffff',.35,1.6,0,{line:.05})])m.traverse(o=>o.userData.dyn=1);}L.mill=w;}
+    for(const s of[-1,1]){const x=X+s*5.6,z=Z+4.6;if(onPath(x,z,2.4))continue;const p=ch(x,z);add(p,BOX(2.2,.8,1),'#8a5a32',x,.5,z,{line:.05});for(const q of[-1,1])add(p,CYL(.06,.06,2.1,5),'#6a4a2e',x+q*1,1.1,z-.4);add(p,BOX(2.6,.14,1.7),s>0?'#ffd84d':'#ff7a5c',x,2.15,z,{r:[.25,0,0],line:.05});for(let i=0;i<4;i++)add(p,SPH(.17,7),['#ff5c8a','#ffd84d','#7ed957','#ff9f1c'][i],x-.7+i*.45,1.02,z,{shadow:false});solid(x,z,1.3);}
+    const nl=label(t.name,340);nl.scale.multiplyScalar(.7);nl.position.set(X,6.2,Z-6);g.add(nl);
+    const e=npc(makeVillager('#e0b030','#8a5a32'),X-2.6,Z-3.2,'snak med byens ældste',false,()=>islandPanel(t));tag(e.g,'Ældste');
+    const cnt=ti?2:3;for(let i=0;i<(isPirate()&&t.st.robbed?1:cnt);i++){t.st.c=t.st.c||Array.from({length:cnt},()=>{let q=genMate();for(let k=0;k<30&&used.has(q.n);k++)q=genMate();used.add(q.n);return q;});const q=t.st.c[i];if(!q||q.gone)continue;const v=npc(makeMate(q),X-4+i*4,Z+2.6+i%2*1.6,'snak med '+q.n,true,()=>villagerPanel(t,q,()=>{v.gone=true;v.g.visible=false;}));tag(v.g,q.n);}
+  });
+  if(I.k==='village')chestAt(...(towns.length===3?[27,-25]:[-22,-24]),'åbn kisten','chest','Du fandt en gemt kiste med # byr!',75);
   if(I.k==='shop'){
     add(g,CYL(2.8,3.2,3,8),'#ffd84d',0,1.5,-10,{line:.03});add(g,new THREE.ConeGeometry(3.6,2.4,8),'#e2334f',0,4.2,-10);solid(0,-10,3.4);
-    add(g,BOX(4,.9,1.1),'#8a5a32',0,.45,-6.6,{line:.03});solid(0,-6.6,2.2);
-    const sk=npc(makeVillager('#e2334f','#ffd84d'),0,-5,'Hatte-butiksejer',false,()=>islandPanel(I),3);tag(sk.g,'Butiksejer');
-    HATS.forEach((h,i)=>{const a=Math.PI*(1.1+i*.16);const x=Math.cos(a)*10,z=-2+Math.sin(a)*8.5;
-      add(g,CYL(.7,.8,.9,10),'#e8e2c8',x,.45,z,{line:.03});const m=makeHat(h.id);m.scale.setScalar(1.5);m.position.set(x,1.2,z);g.add(m);solid(x,z,.9);
-      const l=label(h.name,300);l.position.set(x,2.9,z);l.scale.multiplyScalar(.55);g.add(l);});
+    add(g,BOX(4,.9,1.1),'#8a5a32',0,.45,-6.6,{line:.03});solid(0,-6.6,2.2);const sl=label('Hattebutikken',400);sl.position.set(0,6.8,-10);g.add(sl);
+    const sk=npc(makeVillager('#e2334f','#ffd84d'),0,-5,'se på hatte',false,()=>islandPanel(I),3);tag(sk.g,'Butiksejer');
+    HATS.forEach((h,i)=>{const a=Math.PI*(1.32+i*.16);const x=6+Math.cos(a)*9+3,z=-4+Math.sin(a)*8.5;
+      add(g,CYL(.7,.8,.9,10),'#e8e2c8',x,.45,z,{line:.03});const m=makeHat(h.id);m.scale.setScalar(1.5);m.position.set(x,1.2,z);g.add(m);solid(x,z,.9);L.keep=L.keep||[];L.keep.push([x,z,2]);
+      const l=label(h.name,300);l.position.set(x,2.9,z);l.scale.multiplyScalar(.55);g.add(l);L.near=L.near||[];L.near.push({l,x,z});});
   }
   if(I.k==='market'){
     add(g,new THREE.ConeGeometry(3.4,3.6,6),'#3b2a4a',0,1.8,-8,{line:.03});solid(0,-8,3);
     for(const [x,z] of[[-3.5,-5],[3.6,-4.5],[5,-1]]){add(g,BOX(1.2,1.2,1.2),'#6a4a2e',x,.6,z,{line:.04});solid(x,z,.9);}
     add(g,SPH(.4,8),'#9b3fd1',3.6,1.5,-4.5);
-    const se=npc(makeVillager('#3b2a4a','#241a30','#b89878'),0,-4.8,'Skjult sælger',false,()=>islandPanel(I),3);tag(se.g,'Psst...');
-    for(let i=0;i<9;i++){const a=i/9*Math.PI*2+.3;if(Math.abs(a-Math.PI/2)<.5)continue;const x=Math.cos(a)*LR*.88,z=Math.sin(a)*LR*.88;add(g,new THREE.ConeGeometry(1.6+(i%3)*.5,3+(i%2)*2,6),'#7d8590',x,1.4,z,{line:.03});solid(x,z,1.5);}
+    const se=npc(makeVillager('#3b2a4a','#241a30','#b89878'),0,-4.8,'snak med sælgeren',false,()=>islandPanel(I),3);tag(se.g,'Psst...');
+    for(let i=0;i<15;i++){const a=i/15*Math.PI*2+.3;if(Math.abs(a-Math.PI/2)<.4)continue;const x=Math.cos(a)*LR*.84,z=Math.sin(a)*LR*.84;add(ch(x,z),new THREE.ConeGeometry(2+(i%3)*.6,3.6+(i%2)*2.4,6),'#7d8590',x,1.6,z,{line:.03});solid(x,z,1.9);}
   }
-  if(I.k==='treasure'){
-    for(let i=0;i<5;i++){const a=i*1.3+.5,d=5+i%3*2.5,x=Math.cos(a)*d,z=-Math.abs(Math.sin(a)*d)-1;add(g,SPH(1,8),'#3f9443',x,.6,z,{s:[1,.7,1]});}
-    const chest=new THREE.Group();chest.position.set(-4.5,0,-6);g.add(chest);add(chest,BOX(1.5,.9,1),'#8a5a32',0,.45,0,{line:.04});
-    const lid=pivot(chest,0,.9,-.5);add(lid,BOX(1.55,.35,1.05),'#a8743c',0,.12,.5);add(chest,BOX(1.58,.15,1.08),'#e0b030',0,.9,0);if(st.done)lid.rotation.x=-1.1;
-    solid(-4.5,-6,1.2);
-    const ch={g:chest,x:-4.5,z:-6,label:'skattekiste',r:2.6,fn:()=>{if(st.done){toast('Kisten er tom.');return;}st.done=1;gain(200);lid.rotation.x=-1.1;beep(784,.1);beep(1046,.2);hud();save();toast('Du fandt en skattekiste med 200 byr!',3.5);}};L.act.push(ch);
-    if(I.fruit&&!st.fruitDone){const f=add(g,SPH(.4),FRUITS[I.fruit].col,6,1.1,-3,{line:.08});add(f,CYL(.03,.03,.3,5),'#2f7a36',0,.45,0);
-      const it={g:f,x:6,z:-3,label:'en mærkelig frugt',r:2.4,bob:true,fn:()=>giveFruit(I.fruit,()=>{st.fruitDone=1;it.gone=true;f.visible=false;if(it.lab)it.lab.visible=false;})};L.act.push(it);
-      const ll=label('Frugt!',240);ll.position.set(6,2.8,-3);ll.scale.multiplyScalar(.5);g.add(ll);it.lab=ll;}
-  }
+  if(I.k==='treasure'){chestAt(-13,-15,'åbn skattekisten','done','Du fandt en skattekiste med # byr!',200);if(I.fruit&&!st.fruitDone)fruitAt(14,-10,I.fruit);}
   if(I.k==='fort'){const fac=enemyFac(),wallC='#9a958e',flagC=isPirate()?'#1a1a1a':'#2a5cc9';
-    add(g,CYL(LR*.8,LR*.8,.12,40),STONE,0,.12,0,{shadow:false}).receiveShadow=true;
-    for(let i=0;i<22;i++){const a=i/22*Math.PI*2;if(Math.abs(a-Math.PI/2)<.4)continue;const x=Math.cos(a)*LR*.8,z=Math.sin(a)*LR*.8;add(g,BOX(3.4,2.4,1.2),wallC,x,1.2,z,{r:[0,-a+Math.PI/2,0],line:.02});solid(x,z,1.5);}
-    for(const [qx,qz] of[[-1,-1],[1,-1],[-1,1],[1,1]]){const px=qx*LR*.55,pz=qz*LR*.55;add(g,CYL(1.7,1.9,4.6,10),wallC,px,2.3,pz,{line:.02});solid(px,pz,2);
-      for(let k=0;k<6;k++){const b=k/6*Math.PI*2;add(g,BOX(.6,.7,.6),wallC,px+Math.cos(b)*1.5,4.9,pz+Math.sin(b)*1.5);}}
+    add(g,CYL(FR*.8,FR*.8,.12,40),STONE,0,.12,0,{shadow:false}).receiveShadow=true;
+    for(let i=0;i<22;i++){const a=i/22*Math.PI*2;if(Math.abs(a-Math.PI/2)<.4)continue;const x=Math.cos(a)*FR*.8,z=Math.sin(a)*FR*.8;add(ch(x,z),BOX(3.4,2.4,1.2),wallC,x,1.2,z,{r:[0,-a+Math.PI/2,0],line:.02});solid(x,z,1.5);}
+    for(const [qx,qz] of[[-1,-1],[1,-1],[-1,1],[1,1]]){const px=qx*FR*.55,pz=qz*FR*.55,p=ch(px,pz);add(p,CYL(1.7,1.9,4.6,10),wallC,px,2.3,pz,{line:.02});solid(px,pz,2);
+      for(let k=0;k<6;k++){const b=k/6*Math.PI*2;add(p,BOX(.6,.7,.6),wallC,px+Math.cos(b)*1.5,4.9,pz+Math.sin(b)*1.5);}}
     add(g,BOX(7,3.5,5.5),'#8a8478',0,1.75,-6,{line:.02});add(g,BOX(7.6,.4,6),'#5a4a3a',0,3.7,-6);solid(0,-6,4.2);
     add(g,CYL(.08,.08,3.5,6),'#4a3a2a',0,5.4,-6);add(g,BOX(1.4,.8,.05),flagC,.75,6.6,-6);
     for(const x of[-8,8]){add(g,BOX(1.8,.7,.9),'#222',x,.7,3,{line:.05});add(g,CYL(.35,.35,2,10),'#222',x,1.1,3,{r:[Math.PI/2,0,0]});solid(x,3,1.2);}
-    const chest=new THREE.Group();chest.position.set(7,0,-9.5);g.add(chest);add(chest,BOX(1.5,.9,1),'#8a5a32',0,.45,0,{line:.04});
-    const lid=pivot(chest,0,.9,-.5);add(lid,BOX(1.55,.35,1.05),'#a8743c',0,.12,.5);add(chest,BOX(1.58,.15,1.08),'#e0b030',0,.9,0);if(st.looted)lid.rotation.x=-1.1;solid(7,-9.5,1.2);
-    L.act.push({g:chest,x:7,z:-9.5,label:'fortets kiste',r:2.8,fn:()=>{if(st.looted){toast('Kisten er tom.');return;}st.looted=1;const b=gain(250);lid.rotation.x=-1.1;beep(784,.1);beep(1046,.2);hud();save();toast(`Du fandt ${b} byr i fortets kiste!`,3.5);}});
+    chestAt(5.6,-10.6,'åbn fortets kiste','looted','Du fandt # byr i fortets kiste!',250);
     [[-5,1],[5,1]].forEach(([x,z],i)=>{if(st['p'+i])return;
-      const n=npc(makeVillager(fac==='soldat'?'#2a5cc9':'#222222',fac==='soldat'?'#ffffff':'#d3262e'),x,z,'fange',false,()=>{const q=st['c'+i]||(st['c'+i]=genMate());const gone=()=>{st['p'+i]=1;n.gone=true;n.g.visible=false;};
+      const n=npc(makeVillager(fac==='soldat'?'#2a5cc9':'#222222',fac==='soldat'?'#ffffff':'#d3262e'),x,z,'snak med fangen',false,()=>{const q=st['c'+i]||(st['c'+i]=genMate());const gone=()=>{st['p'+i]=1;n.gone=true;n.g.visible=false;};
         panel('Fange: '+q.n,'<p>"Jeg overgiver mig! Tag mig med, så skal jeg hjælpe dig!"</p>'+mateInfo(q),[{t:`Løs ${q.n} og spørg`,d:'Der er stor chance for at få en ny med i mandskabet.',dis:G.crew>=8,fn:()=>{gone();panel('Fange',recruit(I,Math.min(.95,crewChance()+.3),q),[]);}},{t:`Lad ${q.n} gå`,fn:()=>{gone();closePanel();}}]);},3);tag(n.g,'Fange');});
-    const fk=FORTFRUIT[I.id];if(fk&&!st.fruitDone){const f=add(g,SPH(.4),FRUITS[fk].col,0,1.1,-11.8,{line:.08});add(f,CYL(.03,.03,.3,5),'#2f7a36',0,.45,0);
-      const it={g:f,x:0,z:-11.8,label:'en mærkelig frugt',r:2.4,bob:true,fn:()=>giveFruit(fk,()=>{st.fruitDone=1;it.gone=true;f.visible=false;if(it.lab)it.lab.visible=false;})};L.act.push(it);
-      const ll=label('Frugt!',240);ll.position.set(0,2.8,-11.8);ll.scale.multiplyScalar(.5);g.add(ll);it.lab=ll;}
+    const fk=FORTFRUIT[I.id];if(fk&&!st.fruitDone)fruitAt(0,-11.8,fk);
   }
+  // natur: palmer ved kysten, skov, sten, buske og blomster, men aldrig oven i byer og stier
+  const nP=Math.round(LR*.75);for(let i=0;i<nP;i++){const a=i/nP*Math.PI*2+.15,x=Math.cos(a)*LR*.94,z=Math.sin(a)*LR*.94;if(onPath(x,z,4.5)||z>0&&Math.abs(x)<7)continue;palm(ch(x,z),x,z,1+(i%3)*.15);solid(x,z,.6);}
+  const inner=I.k==='fort'?FR*.8+2.5:I.k==='market'?11:0,free=(x,z,r)=>Math.hypot(x,z)>inner&&!onPath(x,z,1.8+r)&&!towns.some(t=>Math.hypot(x-t.x,z-t.z)<11+r)&&!L.obs.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+r+.9)&&!(L.keep||[]).some(([a,b,q])=>Math.hypot(x-a,z-b)<q+r)&&!L.act.some(o=>Math.hypot(x-o.x,z-o.z)<2.5+r)&&!(I.k==='shop'&&Math.hypot(x,z+6)<11);
+  const put=(n,r,f)=>{for(let i=0;i<n;i++){const a=rr()*6.283,d=LR*.86*Math.sqrt(rr()),x=Math.cos(a)*d,z=Math.sin(a)*d;if(free(x,z,r))f(x,z,i);}};
+  if(I.k==='village'){for(let i=0;i<60&&!L.pond;i++){const a=rr()*6.283,d=LR*.66*Math.sqrt(rr()),x=Math.cos(a)*d,z=Math.sin(a)*d;if(!free(x,z,4.6))continue;L.pond=[x,z];add(g,CYL(4.4,4.4,.05,28),SAND,x,.13,z,{shadow:false});add(g,CYL(3.7,3.7,.05,28),'#2f9be0',x,.16,z,{shadow:false});add(g,CYL(2.6,2.6,.05,24),'#55b9f2',x+.3,.175,z+.2,{shadow:false});solid(x,z,3.7);}}
+  put(Math.round(LR*LR*(I.k==='treasure'?.055:.04)),1,(x,z,i)=>tree(x,z,(I.k==='treasure'?.8:.9)+rr()*.45));
+  put(Math.round(LR*.5),.7,(x,z)=>{const s=.5+rr()*.7;rock(ch(x,z),x,s*.35,z,s);solid(x,z,s+.2);});
+  put(Math.round(LR*.7),.4,(x,z)=>bush(ch(x,z),x,.05,z,.6+rr()*.3));
+  put(Math.round(LR*2.6),0,(x,z,i)=>flower(ch(x,z),x,.1,z,['#ff5c8a','#ffffff','#ff9f1c','#b07bff'][i%4],1.1));
+  for(const k in CH)bake(CH[k]);
   isun.position.set(15,25,10);
   return L;}
 
-function enterIsland(I){mode='island';running=true;keys={};buildLand(I);attachPlayer(isc);
-  P.x=0;P.z=land.LR-2;P.y=0;P.vy=0;P.dir=Math.PI;P.kx=P.kz=0;P.inv=0;iCool=.5;prevJ=true;lnear=null;wantHit=false;
-  applyHat(player,hero);$('tA').textContent='BRUG';$('tJ').textContent='BRUG';$('map').hidden=true;$('hint').hidden=true;
-  cam.position.set(P.x,11.5,P.z+10);hud();toast(`Du er gået i land på ${I.name}! Gå rundt og tal med folk.`,4);}
+function enterIsland(I){mode='island';running=true;keys={};I.st.v=1;buildLand(I);attachPlayer(isc);
+  P.x=0;P.z=land.LR-2;P.walk=0;P.y=0;P.vy=0;P.dir=Math.PI;P.kx=P.kz=0;P.inv=0;iCool=.5;prevJ=true;lnear=null;wantHit=false;
+  applyHat(player,hero);$('tA').textContent='BRUG';$('tJ').textContent='BRUG';$('map').hidden=false;drawLand($('map'));$('hint').hidden=true;
+  cam.position.set(P.x,11.5,P.z+10);hud();toast(I.k==='market'?'Du fandt det skjulte marked!':`Velkommen til ${I.name}!`,2.2);}
 function leaveIsland(){mode='sea';running=true;$('hint').hidden=true;$('map').hidden=false;$('tA').textContent='SKYD';$('tJ').textContent='LAND';
   S.inv=1.5;S.v=0;prevJ=true;wantHit=false;iCool=.5;land=null;hud();save();toast('Du sejler videre!',2.5);}
 function landOn(I){if(I.k==='home')islandPanel(I);else enterIsland(I);}
@@ -1033,7 +1074,7 @@ function landUpdate(dt){T+=dt;if(toastT>0&&(toastT-=dt)<=0)$('toast').classList.
   for(const a of L.act){if(a.gone)continue;const dd=Math.hypot(P.x-a.x,P.z-a.z);if(dd<a.r&&dd<best){best=dd;lnear=a;}}
   if(P.z>L.LR+2.5&&Math.abs(P.x)<1.6)lnear={label:'sejl videre',fn:leaveIsland};
   const key=TOUCH?'BRUG':'J eller mellemrum';
-  $('hint').hidden=!lnear;if(lnear)$('hint').textContent=lnear.fn===leaveIsland?`Tryk ${key}: sejl videre`:`Tryk ${key}: ${lnear.label}`;
+  $('hint').hidden=!lnear;if(lnear)setHint(lnear.fn===leaveIsland?`Tryk ${key}: sejl videre`:`Tryk ${key}: ${lnear.label}`);
   if(((keys.j&&!prevJ)||wantHit)&&lnear&&iCool<=0){keys.j=false;wantHit=false;lnear.fn();}
   prevJ=keys.j;wantHit=false;
 }
@@ -1046,7 +1087,8 @@ function landRender(dt){
   const wob=G.fruits.length?.5:0;player.rotation.z=wob?Math.sin(T*8)*.2*wob:0;player.scale.set(1+Math.sin(T*7)*.1*wob,1-Math.sin(T*7)*.12*wob,1);player.visible=true;
   for(const n of land.npcs){n.g.position.set(n.x,Math.abs(Math.sin(n.walk))*.08,n.z);n.g.rotation.y+=ang(n.dir,n.g.rotation.y)*Math.min(1,dt*8);}
   for(const a of land.act)if(a.bob&&!a.gone)a.g.position.y=1.1+Math.sin(T*3)*.2;
-  land.ship.position.y=Math.sin(T*1.5)*.1;
+  land.ship.position.y=Math.sin(T*1.5)*.1;if(land.mill)land.mill.rotation.z+=dt*.9;
+  for(const n of land.npcs)if(n.tag)n.tag.visible=Math.hypot(P.x-n.x,P.z-n.z)<5.5;if(land.near)for(const q of land.near)q.l.visible=Math.hypot(P.x-q.x,P.z-q.z)<4;
   const far=cam.aspect<1?1.45:1;tmpV.set(P.x,11.5*far,P.z+10*far);cam.position.lerp(tmpV,Math.min(1,dt*6));cam.lookAt(cam.position.x,.8,cam.position.z-10*far);
   isun.position.set(P.x+10,25,P.z+8);isun.target.position.set(P.x,0,P.z);
   setFov(48);draw(isc);}
@@ -1128,7 +1170,7 @@ function buildDeck(){
     const x=(i-(n-1)/2)*2.6,z=-3-(i%2)*2;v.position.set(x,0,z);g.add(v);
     board.en.push({g:v,x,z,hp:boss?5:2,max:boss?5:2,boss,st:'idle',t:0,kx:0,kz:0,dir:0,walk:0,flash:0});}
   isun.position.set(15,25,10);}
-function startBoard(e){mode='board';running=true;keys={};board={e,en:[],obs:[],bh:5+(myMates().some(m=>m.s==='kok')?1:0),hitN:0,win:0,al:boardAllies()};buildDeck();board.al=board.al.map((m,i)=>{const g=makeMate(m),l=smallLabel(m.n,.45);l.position.y=2.4;g.add(l);landG.add(g);return{m,g,x:-5+i*1.3,z:9.6,ox:(i-1)*1.4,cd:.5+i*.3,swing:0,down:0,walk:0,dir:Math.PI};});attachPlayer(isc);
+function startBoard(e){mode='board';running=true;keys={};$('map').hidden=true;board={e,en:[],obs:[],bh:5+(myMates().some(m=>m.s==='kok')?1:0),hitN:0,win:0,al:boardAllies()};buildDeck();board.al=board.al.map((m,i)=>{const g=makeMate(m),l=smallLabel(m.n,.45);l.position.y=2.4;g.add(l);landG.add(g);return{m,g,x:-5+i*1.3,z:9.6,ox:(i-1)*1.4,cd:.5+i*.3,swing:0,down:0,walk:0,dir:Math.PI};});attachPlayer(isc);
   P.x=-4;P.z=8;P.y=0;P.dir=Math.PI;P.kx=P.kz=0;P.cd=0;P.swing=0;P.inv=1;prevJ=true;wantHit=false;
   applyHat(player,hero);$('tA').textContent='SLÅ';$('tJ').textContent='SLÅ';$('map').hidden=true;$('hint').hidden=true;cam.position.set(0,13,20);hud();
   toast((board.al.length?board.al.map(a=>a.m.n).join(' og ')+' går med dig! ':'Du entrer skibet! ')+'Slå med '+(TOUCH?'SLÅ':'J')+'.',4);}
@@ -1492,12 +1534,115 @@ function mpUi(){const l=$('mpList');if(l){const n=mpNames();if(mpOn()){l.style.d
 }
 window.__mp={MP,mpInvite,mpAccept,mpJoin,mpOpen};
 
+/* =================== OVERBLIK: mål, knapper, menu og kort =================== */
+const setT=(e,t)=>{if(e.textContent!==t)e.textContent=t;};
+function setHint(t){if(PH())t=t.replace(/^Tryk [^:]+: /,'');setT($('hint'),t[0].toUpperCase()+t.slice(1));}
+const PH=()=>document.body.classList.contains('fon');
+function phone(){document.body.classList.toggle('fon',TOUCH||innerWidth<=700||innerHeight<=430);}
+addEventListener('resize',phone);phone();document.body.classList.toggle('touch',TOUCH);
+const nearestOf=(a,x,z)=>a.map(I=>({I,d:Math.hypot(I.x-x,I.z-z)})).sort((p,q)=>p.d-q.d).map(q=>q.I)[0];
+/* ét mål ad gangen: {t: tekst, a: vinkel til pilen (med uret fra op)} */
+function goalNow(){
+  if(mode==='forest'){let g=null;const to=(x,z)=>Math.atan2(x-P.x,-(z-P.z));
+    if(career)return{t:'Gå ud på broen, og sejl videre',a:to(0,SHORE+8)};
+    if(byr>=1000)return{t:'Du har råd til et skib! Gå ud på broen',a:to(0,SHORE+8)};
+    const z=nearestOf(ZONES.filter(z=>!z.won).map(z=>({x:z.p[0],z:z.p[1]})),P.x,P.z);if(z)g=Math.hypot(z.x-P.x,z.z-P.z)>6?to(z.x,z.z):null;
+    return{t:g===null?'Slå dyrene, så vinder du området!':`Find dyrene. Du har ${byr} af 1000 byr til et skib`,a:g};}
+  if(mode==='board'&&board){const n=board.en.filter(m=>m.hp>0).length;return{t:n?`Slå fjenderne! ${n} tilbage`:'Du vandt!',a:null};}
+  if(mode==='island'&&land){const L=land,to=(x,z)=>Math.atan2(x-P.x,-(z-P.z)),st=L.I.st,ship={t:'Snak med folk, eller gå tilbage til skibet',a:to(0,L.LR+3)};
+    for(const t of L.towns)if(Math.hypot(P.x-t.x,P.z-t.z)<8.5)t.st.v=1;
+    if(L.I.k==='treasure')return !st.done?{t:'Find skattekisten!',a:null}:L.I.fruit&&!st.fruitDone?{t:'Find den mærkelige frugt',a:null}:{...ship,t:'Alt er fundet! Gå tilbage til skibet'};
+    if(L.I.k==='fort')return !st.looted||!st.fruitDone?{t:'Udforsk fortet: find kisten og frugten',a:P.z>12?to(0,9):null}:{...ship,t:'Fortet er tømt. Gå tilbage til skibet'};
+    if(L.I.k==='market')return Math.hypot(P.x,P.z+5)>5?{t:'Find den skjulte sælger',a:to(0,-5)}:ship;
+    if(L.I.k==='shop'&&!L.shopSeen){if(Math.hypot(P.x,P.z+5)<5)L.shopSeen=1;return{t:'Gå til hattebutikken',a:to(0,-4)};}
+    const t=nearestOf(L.towns.filter(t=>!t.st.v),P.x,P.z);return t?{t:'Gå til '+t.name,a:to(t.x,t.z)}:ship;}
+  if(mode==='sea'){const to=(x,z)=>-ang(Math.atan2(x-S.x,z-S.z),S.dir),dd=e=>Math.hypot(e.x-S.x,e.z-S.z);
+    if(isGun(D.stn))return{t:'Sigt til siderne, og skyd',a:null};
+    if(D.stn==='walk')return{t:'Gå til en kanon, til roret eller hen til mandskabet',a:null};
+    const w=enemies.filter(e=>(e.st==='crippled'||e.st==='beaten')&&dd(e)<70);if(w.length){const e=nearestOf(w,S.x,S.z);return{t:'Sejl hen til det ødelagte skib',a:to(e.x,e.z)};}
+    const c=enemies.filter(e=>e.st==='chase'&&dd(e)<45);if(c.length){const e=nearestOf(c,S.x,S.z);return{t:'Et fjendeskib jagter dig! Skyd, eller sejl væk',a:to(e.x,e.z)};}
+    const i=nearestOf(ISL.filter(I=>I.st&&!I.st.v&&['village','shop','treasure'].includes(I.k)),S.x,S.z);if(i)return{t:'Sejl til '+i.name,a:to(i.x,i.z)};
+    const f=nearestOf(ISL.filter(I=>I.k==='fort'&&I.st&&I.st.hp>0),S.x,S.z);if(f)return{t:'Erobr et fort! Skyd på det',a:to(f.x,f.z)};
+    return{t:'Du har klaret alle øerne! Sejl, hvorhen du vil',a:null};}
+  return null;}
+let uiT=0,mapT=0;
+function uiTick(dt){
+  const on=$('start').hidden,wait=toastT>0;
+  if((uiT-=dt)<=0){uiT=.12;const g=on?goalNow():null,e=$('goal');e.classList.toggle('off',!g||wait);
+    if(g){setT($('gT'),g.t);const a=$('gA');a.style.display=g.a===null?'none':'';if(g.a!==null)a.style.transform=`rotate(${(g.a*57.3).toFixed(0)}deg)`;}
+    document.body.classList.toggle('nomap',$('map').hidden);$('menuBtn').hidden=!on;}
+  if(mode==='island'&&land&&(mapT-=dt)<=0){mapT=.25;drawLand($('map'));}
+  if(!TOUCH)return;if(jUp){jUp=false;keys.j=false;}
+  let A=null,J=null;
+  if(mode==='forest'){A='SLÅ';J='HOP';}
+  else if(mode==='sea'){A=D.stn!=='walk'?'SKYD':deckNear&&deckNear.fn?'BRUG':null;J=near?(near.board?'KÆMP':near.e?'TAG':'LAND'):null;}
+  else if(mode==='island')J=lnear?(lnear.fn===leaveIsland?'SEJL':lnear.verb||(/^snak/.test(lnear.label)?'SNAK':'SE')):null;
+  else if(mode==='board')A='SLÅ';
+  const b=(e,t,glow)=>{e.classList.toggle('off',!t);e.classList.toggle('glow',!!t&&glow);if(t)setT(e,t);};
+  if(!J)keys.j=false;b($('tA'),A,mode==='sea'&&D.stn==='walk');b($('tJ'),J,mode!=='forest');}
+/* kort over den ø, man går på */
+function drawLand(c,big){if(!land)return;const x=c.getContext('2d'),w=c.width,L=land,k=w/(2*(L.LR+8)),X=v=>w/2+v*k,Y=v=>w/2+(v-3)*k,ci=(a,b,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(X(a),Y(b),r*k,0,7);x.fill();};
+  x.fillStyle='#2a86cf';x.fillRect(0,0,w,w);ci(0,0,L.LR+2,'#ffe19a');ci(0,0,L.LR*.93,'#5cb84a');x.lineCap='round';x.strokeStyle='#ffe19a';x.lineWidth=2.6*k;for(const [a,b,d,e] of L.paths){x.beginPath();x.moveTo(X(a),Y(b));x.lineTo(X(d),Y(e));x.stroke();}
+  if(L.pond)ci(L.pond[0],L.pond[1],3.8,'#2f9be0');if(L.I.k==='fort'){ci(0,0,15,'#8a8478');ci(0,0,12.5,'#c9c0ae');}
+  const home=(a,b,s,f)=>{x.fillStyle=f;x.strokeStyle='#1d2a1f';x.lineWidth=Math.max(1.5,w/110);x.beginPath();x.moveTo(X(a)-s,Y(b)+s*.9);x.lineTo(X(a)-s,Y(b)-s*.1);x.lineTo(X(a),Y(b)-s);x.lineTo(X(a)+s,Y(b)-s*.1);x.lineTo(X(a)+s,Y(b)+s*.9);x.closePath();x.stroke();x.fill();};
+  const txt=(t,a,b)=>{x.font='800 '+Math.round(w/17)+'px "Baloo 2",sans-serif';x.textAlign='center';x.lineWidth=5;x.strokeStyle='#fffbea';x.lineJoin='round';const m=x.measureText(t).width/2+5,px=Math.max(m,Math.min(w-m,X(a)));x.strokeText(t,px,Y(b));x.fillStyle='#1d2a1f';x.fillText(t,px,Y(b));};
+  const s=w/19;for(const t of L.towns){home(t.x,t.z,s,t.st.v?'#ffd84d':'#ff7a5c');if(big)txt(t.name,t.x,t.z+11);}
+  if(L.I.k==='shop'){home(0,-10,s,'#ff5c8a');if(big)txt('Hattebutikken',0,-17);}
+  x.fillStyle='#8a4a1c';x.fillRect(X(3),Y(L.LR+1),w/14,w/28);if(big)txt('Dit skib',0,L.LR+9);
+  x.save();x.translate(X(P.x),Y(P.z));x.rotate(Math.atan2(Math.sin(P.dir),-Math.cos(P.dir)));x.fillStyle='#fff';x.strokeStyle='#1d2a1f';x.lineWidth=2;const q=w/22;x.beginPath();x.moveTo(0,-q);x.lineTo(q*.7,q*.8);x.lineTo(-q*.7,q*.8);x.closePath();x.fill();x.stroke();x.restore();}
+function openMap(){if(!running||shipOpen||(mode!=='sea'&&mode!=='island'))return;
+  panel(mode==='sea'?'Havkort':land.I.name,'<canvas id="bigMap" width="560" height="560" style="width:min(100%,58vh);border:3px solid #1d2a1f;border-radius:14px;display:block;margin:0 auto"></canvas><p class="small">Den hvide pil er dig.</p>',[]);
+  mode==='sea'?drawMap($('bigMap'),true):drawLand($('bigMap'),true);}
+function openHelp(){const k=(a,b)=>`<p><b>${a}</b> ${b}</p>`,t=TOUCH;
+  panel('Sådan gør du',k('Den gule linje øverst','viser dit næste mål. Pilen peger derhen.')+
+    (mode==='sea'?k(t?'Pinden:':'W, A, S, D:','styrer skibet.')+k(t?'SKYD:':'J:','skyder.')+k(t?'LAND:':'Mellemrum:','går i land, når du er tæt på en ø.')+k('Slip roret:','så kan du gå rundt på skibet.')
+    :mode==='island'?k(t?'Pinden:':'W, A, S, D:','går rundt.')+k(t?'Den gule knap':'J',t?'kommer frem, når du kan snakke, åbne eller tage noget.':'snakker, åbner og tager ting.')+k('Skibet','ligger ved broen.')
+    :k(t?'Pinden:':'W, A, S, D:','går rundt.')+k(t?'SLÅ:':'J:','slår dyr og fjender.')+k(t?'HOP:':'Mellemrum:','hopper. Hop tre gange på hovedet af Po!')),[{t:'Tilbage til menuen',fn:openMenu}]);}
+function openMenu(){if($('ship').hidden&&(!running||shipOpen))return;
+  const r=(a,b)=>`<div class="st"><span>${a}</span><b>${b}</b></div>`;
+  let s=r('Byr',byr)+(career?r(isPirate()?'Dusør':'Rang',isPirate()?G.bounty:rankName())+r('Mandskab',G.crew+' af 8')+r('Skib',`${SHIPS[SLV()].name}, ${Math.max(0,Math.ceil(S.hp))}/${shipMax()}`):r('Områder',won+' af 10'));
+  s+=r('Kræfter',G.fruits.length?G.fruits.map(f=>FRUITS[f].name.replace('frugt','')).join(', '):'Ingen endnu');if(mpOn())s+=r('Spillere',mpNames().map(esc).join(', '));
+  const b=[{t:`Rygsæk (${G.pack.length} af 5)`,fn:()=>{closePanel();openBag();}}];if(mode==='sea'||mode==='island')b.push({t:'Stort kort',fn:()=>{closePanel();openMap();}});
+  b.push({t:'Spil sammen',fn:()=>{closePanel();mpOpen();}},{t:'Sådan gør du',fn:openHelp});panel('Menu',`<div class="stats">${s}</div>`,b);}
+$('menuBtn').onclick=openMenu;$('map').addEventListener('click',openMap);
+
+/* =================== VEJR (kun for øjet) =================== */
+/* vejret følger uret, så alle, der spiller sammen, har samme vejr */
+const WX={sol:{},skyet:{g:.45,d:.12},regn:{g:.8,d:.26,r:1,w:1},torden:{g:1,d:.4,r:1.5,w:1,b:1},taage:{g:.75,d:.08,f:1},sne:{g:.6,d:.04,s:1}};
+const WSEQ=['sol','sol','sol','sol','skyet','skyet','regn','regn','torden','taage','sne'],WLEN=100;
+const wLock=new URLSearchParams(location.search).get('vejr'),wc={g:0,d:0,r:0,w:0,b:0,f:0,s:0,sn:0,bow:0,fl:0};let wKind='sol',wBolt=9,wLast=null;
+const wxNow=()=>{if(wLock&&WX[wLock])return wLock;const i=Math.floor(Date.now()/1000/WLEN),v=Math.sin(i*127.1+3.7)*43758.5453;return WSEQ[Math.floor((v-Math.floor(v))*WSEQ.length)];};
+const wSc=[scene,sea,isc].map(sc=>({sc,L:(()=>{const a=[];sc.traverse(o=>{if(o.isLight)a.push([o,o.intensity]);});return a;})(),bg:sc.background.clone(),fg:sc.fog.color.clone(),n:sc.fog.near,f:sc.fog.far}));
+const wGrey=new THREE.Color('#9fb0bf'),wCol=new THREE.Color(),wCalm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const WBOX='vec3 B=vec3(44.,30.,44.);',wRain=(()=>{const n=TOUCH?600:1200,p=[],e=[],ix=[];for(let i=0;i<n;i++){const a=[Math.random(),Math.random(),Math.random()];for(const q of[[0,-1],[0,1],[1,-1],[1,1]]){p.push(...a);e.push(...q);}const k=i*4;ix.push(k,k+1,k+2,k+1,k+3,k+2);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('e',new THREE.Float32BufferAttribute(e,2));g.setIndex(ix);
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,side:THREE.DoubleSide,uniforms:{uT,uA:{value:0},uC:{value:new THREE.Vector3()}},
+    vertexShader:`attribute vec2 e;uniform float uT,uA;uniform vec3 uC;varying float vY,vK;void main(){${WBOX}vec3 q=mod(position*B-vec3(uT*5.,uT*34.,0.)-uC,B)-B*.5+uC;q+=e.x*vec3(.2,1.35,0.);vY=q.y;vK=step(position.x*7.13-floor(position.x*7.13),uA*.66);vec4 c=projectionMatrix*viewMatrix*vec4(q,1.);c.x+=e.y*.0018*c.w;gl_Position=c;}`,
+    fragmentShader:'uniform float uA;varying float vY,vK;void main(){if(vY<.1||vK<.5)discard;gl_FragColor=vec4(.86,.95,1.,.62*min(1.,uA*2.));}'}));m.frustumCulled=false;m.layers.set(1);m.renderOrder=3;return m;})();
+const wSnow=(()=>{const n=TOUCH?800:1600,p=[];for(let i=0;i<n*3;i++)p.push(Math.random());const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+  const m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{uT,uA:{value:0},uH:{value:600},uC:{value:new THREE.Vector3()}},
+    vertexShader:`uniform float uT,uH;uniform vec3 uC;varying float vY;void main(){${WBOX}vec3 r=position;vec3 q=mod(r*B-vec3(uT*1.2,uT*(2.2+r.x),0.)-uC,B)-B*.5+uC;q.x+=sin(uT*1.3+r.z*30.)*.5;vY=q.y;vec4 c=viewMatrix*vec4(q,1.);gl_PointSize=clamp((.11+r.y*.12)*uH/max(1.5,-c.z),2.,26.);gl_Position=projectionMatrix*c;}`,
+    fragmentShader:'uniform float uA;varying float vY;void main(){float d=length(gl_PointCoord-.5);if(vY<.05||d>.5)discard;gl_FragColor=vec4(mix(vec3(1.),vec3(.5,.66,.84),smoothstep(.34,.42,d)),uA*.95);}'}));m.frustumCulled=false;m.layers.set(1);m.renderOrder=3;return m;})();
+const wBoltM=new THREE.Mesh(new THREE.PlaneGeometry(70,150),new THREE.MeshBasicMaterial({transparent:true,fog:false,depthWrite:false,opacity:0,map:canvasTex(128,256,x=>{x.lineJoin='round';const p=[[74,4],[34,118],[66,112],[40,250],[104,88],[70,94],[98,4]],d=()=>{x.beginPath();p.forEach(q=>x.lineTo(...q));x.closePath();};d();x.strokeStyle='#1b2a4a';x.lineWidth=9;x.stroke();x.fillStyle='#ffe95c';x.fill();})}));wBoltM.renderOrder=-7;skyS.add(wBoltM);
+const wBowM=new THREE.Mesh(new THREE.PlaneGeometry(520,260),new THREE.MeshBasicMaterial({transparent:true,fog:false,depthWrite:false,opacity:0,map:canvasTex(512,256,x=>{x.lineWidth=11;['#ff4d5e','#ff9f1c','#ffe14d','#5bd05b','#3aa7e0','#9b5fe0'].forEach((c,i)=>{x.strokeStyle=c;x.beginPath();x.arc(256,256,240-i*11,Math.PI,0);x.stroke();});})}));wBowM.renderOrder=-9.5;wBowM.position.set(-300,95,280);wBowM.lookAt(0,60,0);skyS.add(wBowM);
+function wxTick(dt){const k=wxNow();if(k!==wKind){if((wKind==='regn'||wKind==='torden')&&(k==='sol'||k==='skyet'))wc.bow=1.6;wKind=k;wBolt=5;}
+  const W=WX[k],e=Math.min(1,dt*(wLock&&wLast===null?1e3:.45));for(const q of['g','d','r','w','b','f','s'])wc[q]+=((W[q]||0)-wc[q])*e;wc.sn+=((W.s||0)-wc.sn)*Math.min(1,e*.4);wc.bow=Math.max(0,wc.bow-dt/28);wc.fl=Math.max(0,wc.fl-dt*2.6);
+  const sc=mode==='sea'?sea:mode==='forest'?scene:isc,o=wSc.find(w=>w.sc===sc),fl=wCalm?0:wc.fl*.35;
+  for(const [l,i] of o.L)l.intensity=i*(1-wc.d+fl);wCol.copy(wGrey);if(k==='taage'||wc.f>.3)wCol.lerp(new THREE.Color('#dfe8ee'),wc.f);
+  sc.background.copy(o.bg).lerp(wCol,wc.g*.8);sc.fog.color.copy(o.fg).lerp(wCol,wc.g*.8);const fm=1-.42*wc.f;sc.fog.near=o.n*(1-.5*wc.f);sc.fog.far=o.f*fm;
+  uSnow.value=wc.sn;uWet.value=wc.w;const u=skyS.userData;u.dome.uniforms.uG.value=wc.g;u.dome.uniforms.uGC.value.copy(wCol);for(const c of u.cl)c.material.color.setScalar(1-wc.g*.42+fl);u.sun.material.opacity=Math.max(0,1-wc.g*1.3);
+  wBowM.material.opacity=Math.min(1,wc.bow)*.75*Math.max(0,1-wc.r*2);
+  if(wc.b>.5&&(wBolt-=dt)<=0){wBolt=9+Math.random()*9;wc.fl=1;const a=Math.random()*6.283;wBoltM.position.set(Math.sin(a)*390,85,Math.cos(a)*390);wBoltM.lookAt(0,85,0);if(running){setTimeout(()=>{beep(58,1.1,'sawtooth',.05);beep(41,1.5,'triangle',.08);},700);}}
+  wBoltM.material.opacity=Math.min(1,wc.fl*1.6);
+  for(const [m,v] of[[wRain,wc.r],[wSnow,wc.s]]){m.visible=v>.03;if(!m.visible)continue;if(m.parent!==sc)sc.add(m);m.material.uniforms.uA.value=v;const c=m.material.uniforms.uC.value;cam.getWorldDirection(c).multiplyScalar(13).add(cam.position);if(m===wSnow)m.material.uniforms.uH.value=R.domElement.height;}
+  wLast=k;}
+
 let last=performance.now();
 let fsave=5;
 $('bagBtn').onclick=openBag;
-function loop(now){const raw=(now-last)/1000,dt=Math.min(.033,raw);last=now;uT.value+=dt;quality(raw);mpTick(dt);fxTick(dt);faintTick(dt);deckUi();if(mode==='sea'){seaUpdate(dt);seaRender(dt);}else if(mode==='island'){landUpdate(dt);landRender(dt);}else if(mode==='board'){boardUpdate(dt);boardRender(dt);}else{update(dt);render(dt);if(running&&(fsave-=dt)<=0){fsave=5;save();}}requestAnimationFrame(loop);}
+function loop(now){const raw=(now-last)/1000,dt=Math.min(.033,raw);last=now;uT.value+=dt;quality(raw);mpTick(dt);fxTick(dt);faintTick(dt);deckUi();uiTick(dt);wxTick(dt);if(mode==='sea'){seaUpdate(dt);seaRender(dt);}else if(mode==='island'){landUpdate(dt);landRender(dt);}else if(mode==='board'){boardUpdate(dt);boardRender(dt);}else{update(dt);render(dt);if(running&&(fsave-=dt)<=0){fsave=5;save();}}requestAnimationFrame(loop);}
 reset('z');running=false;requestAnimationFrame(loop);
-window.__dbg=()=>({D,setStn,leaveStn,genMate,addMate,eatFruit,faintStart,goAboard,leaveAboard,fx,puff,cam,R,Q:()=>Q,FA:()=>FA,setT:v=>faintT=v,setTop:v=>viewTop=v,buildPlayerShip,balls,spawnEnemy,buildIslands,board,startBoard,crippleEnemy,checkPaper,giveFruit,tradeFruit,land,enterIsland,fruitFlow,bwaves,P,animals,po,ZONES,byr,won,hearts,S,G,enemies,ISL,mode,setByr:v=>{byr=v;hud();}});
+window.__dbg=()=>({wc,uiTick,openMenu,openMap,deckNear,near,D,setStn,leaveStn,genMate,addMate,eatFruit,faintStart,goAboard,leaveAboard,fx,puff,cam,R,Q:()=>Q,FA:()=>FA,setT:v=>faintT=v,setTop:v=>viewTop=v,buildPlayerShip,balls,spawnEnemy,buildIslands,board,startBoard,crippleEnemy,checkPaper,giveFruit,tradeFruit,land,enterIsland,fruitFlow,bwaves,P,animals,po,ZONES,byr,won,hearts,S,G,enemies,ISL,mode,setByr:v=>{byr=v;hud();}});
 }
 </script>
 </body>
