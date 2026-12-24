@@ -32,12 +32,13 @@ h2{font-size:28px;line-height:1.1;margin:0 0 8px}
 p{margin:5px 0}
 .pick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
 @media(max-height:430px){#start h1{font-size:30px!important;margin:0!important}.pick{margin:6px 0}.hero img{height:66px!important}}
-@media(max-width:480px){.hero{width:97px!important}.hero small,.pick .hero{font-size:17px}}
+@media(max-width:480px){.hero{width:97px!important}.pick .hero{font-size:17px}.pick .hero.big{width:128px!important}}
 button{font:inherit;font-weight:800;font-size:20px;border:3px solid #1d2a1f;border-radius:18px;background:#ffd84d;padding:8px 18px;cursor:pointer;box-shadow:0 4px 0 #1d2a1f;min-height:48px;color:#1d2a1f}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #1d2a1f}
 button:focus-visible{outline:4px solid #3a8dde;outline-offset:2px}
 .hero{display:flex;flex-direction:column;align-items:center;background:#d9efc9;padding:6px 2px;width:102px}
-.hero .small{font-size:12px;line-height:1.15;min-height:28px}
+.hero.big{width:136px;font-size:22px}.hero.big img{width:112px;height:130px}
+.pick .hero .small{font-size:12px;line-height:1.15;min-height:28px}
 .hero img{width:78px;height:90px;object-fit:contain}
 .keys{display:grid;grid-template-columns:auto auto;gap:2px 12px;justify-content:center;text-align:left;margin:8px 0}
 kbd{font:inherit;font-weight:800;background:#e7e2c9;border:2px solid #1d2a1f;border-radius:6px;padding:0 6px}
@@ -113,17 +114,15 @@ body.fon .card{padding:14px 14px 18px;border-radius:20px}body.fon .card h2{font-
   <div class="card">
     <h1>ZHoppers Adventures</h1>
     <button id="cont" hidden style="background:#bfe3ff;margin:6px 0"></button>
-    <p>Hvem vil du spille med? <span class="small">(et nyt spil starter forfra)</span></p>
+    <p>Hvad vil du være? <span class="small">(et nyt spil starter forfra)</span></p>
     <div class="pick">
-      <button class="hero" id="pickZ"><img id="imgZ" alt="">ZHopper</button>
-      <button class="hero" id="pickM"><img id="imgM" alt="">Mimi</button>
-      <button class="hero" id="pickK"><img id="imgK" alt="">Klo</button>
-      <button class="hero" id="pickP"><img id="imgP" alt="">Pip</button>
-      <button class="hero" id="pickF"><img id="imgF" alt="">Kvak</button>
+      <button class="hero" id="rG" style="background:#c9efb4"><img id="imgG" alt="">God pirat<span class="small">Hjælper folk. Starter i skoven</span></button>
+      <button class="hero" id="rB" style="background:#ffc4b8"><img id="imgB" alt="">Ond pirat<span class="small">Røver byer. Flygter fra fængslet</span></button>
+      <button class="hero" id="rS" style="background:#cfe8ff"><img id="imgS" alt="">Søsoldat<span class="small">Fanger pirater. Har et fuldt havkort</span></button>
     </div>
     <div class="keys"><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span><span>gå rundt</span>
       <span><kbd>Mellemrum</kbd></span><span>hop</span><span><kbd>J</kbd> eller klik</span><span>slå / bruge</span><span><kbd>B</kbd></span><span>rygsæk</span></div>
-    <p>Bagefter vælger du, om du vil være <b>søsoldat</b>, <b>god pirat</b> eller <b>dårlig pirat</b>.</p>
+    <p>Bagefter vælger du din <b>figur</b>.</p>
     <p class="small">Pas på Po i skoven! Du kan kun vinde over ham ved at hoppe på hans hoved tre gange.</p>
   </div>
 </div>
@@ -303,26 +302,42 @@ function makeZHopper(){
     const t2=pivot(an,0,.4,0);t2.rotation.z=-s*.7;add(t2,CYL(.03,.04,.22,6),'#5b3b22',0,.11,0);}
   g.userData.P=P;g.userData.h=2;return g;}
 
-/* =================== NYE FIGURER: Klo (krabbe), Pip (papegøje) og Kvak (frø) =================== */
-function heroLimbs(g,P,ly,lx,c,ay,ax,ac,hand){for(const s of[-1,1]){const leg=pivot(g,s*lx,ly,0);add(leg,CYL(.09,.09,ly-.08),c,0,-(ly-.08)/2,0);add(leg,BOX(.24,.12,.4),c,0,-ly+.07,.08,{line:.07});P[s<0?'lL':'lR']=leg;
-    const arm=pivot(g,s*ax,ay,0);arm.rotation.z=s*.5;hand(arm,s);P[s<0?'aL':'aR']=arm;}}
-const heroEyes=(h,x,y,z,r)=>{for(const s of[-1,1]){add(h,SPH(r,14),'#ffffff',s*x,y,z,{line:.09});add(h,SPH(r*.55),'#141414',s*x+s*r*.05,y,z+r*.62);add(h,SPH(r*.2,6),'#ffffff',s*x+r*.2,y+r*.25,z+r*1.05,{shadow:false});}};
-function makeKlo(){const g=new THREE.Group(),P={},R_='#e8482f',D='#b8321f';
-  heroLimbs(g,P,.5,.24,D,.95,.52,R_,(a,s)=>{add(a,CYL(.08,.08,.4),R_,0,-.2,0);add(a,SPH(.24,14),R_,0,-.52,.04,{s:[.8,1.15,.9],line:.06});add(a,CONE(.1,.32,7),'#fff0d8',-.09,-.82,.04,{r:[Math.PI,0,-.3],line:.1});add(a,CONE(.1,.32,7),'#fff0d8',.1,-.82,.04,{r:[Math.PI,0,.3],line:.1});});
-  for(const s of[-1,1])for(const z of[-.18,.12])add(g,CYL(.05,.035,.5,6),D,s*.55,.5,z,{r:[0,0,s*.9],line:.1});
-  add(g,SPH(.52,20),R_,0,.85,0,{s:[1.15,.75,.85],line:.03});add(g,SPH(.4,16),'#ffd9b0',0,.78,.16,{s:[1.05,.7,.85]});for(const [x,z] of[[-.25,-.05],[.22,-.12],[0,.05]])add(g,SPH(.07,8),D,x,1.18,z,{s:[1,.5,1]});
-  const h=pivot(g,0,1.25,0);P.head=h;for(const s of[-1,1])add(h,CYL(.05,.06,.3,7),R_,s*.18,.02,.12,{line:.1});heroEyes(h,.18,.24,.14,.15);add(h,SPH(.05,8),D,0,-.32,.42,{s:[2.6,.6,.6]});g.userData.P=P;g.userData.h=1.8;return g;}
-function makePip(){const g=new THREE.Group(),P={},G1='#25b06a',Y='#ffd23f';
-  heroLimbs(g,P,.42,.15,'#ff9f1c',1.05,.34,G1,(a,s)=>{add(a,SPH(.24,12),G1,s*.03,-.26,0,{s:[.42,1.35,.95],line:.05});add(a,SPH(.18,10),'#2f7fe0',s*.05,-.46,-.02,{s:[.4,1.2,.8]});add(a,SPH(.1,8),Y,s*.05,-.68,-.02,{s:[.4,1,.7]});});
-  add(g,SPH(.38,18),G1,0,.85,0,{s:[1,1.25,.95],line:.04});add(g,SPH(.29,14),Y,0,.8,.14,{s:[.95,1.25,.8]});for(const [x,c] of[[-.12,'#2f7fe0'],[0,'#e2334f'],[.12,'#2f7fe0']])add(g,BOX(.12,.05,.6),c,x,.52,-.5,{r:[.45,-x*1.5,0],line:.08});
-  const h=pivot(g,0,1.5,0);P.head=h;add(h,SPH(.36,18),'#e2334f',0,0,0,{line:.04});heroEyes(h,.16,.06,.24,.12);add(h,CONE(.13,.36,9),'#ffb02e',0,-.08,.46,{r:[1.95,0,0],line:.07});for(let i=0;i<3;i++)add(h,CONE(.07,.36,6),[Y,'#ff8a1f',Y][i],(i-1)*.13,.42,-.05,{r:[-.35,0,-(i-1)*.45],line:.08});g.userData.P=P;g.userData.h=1.9;return g;}
-function makeKvak(){const g=new THREE.Group(),P={},A='#6cc93c',B='#4a9a2a';
-  heroLimbs(g,P,.46,.22,B,.98,.36,A,(a,s)=>{add(a,CYL(.07,.07,.46),A,0,-.23,0);for(let i=-1;i<2;i++)add(a,SPH(.07,8),B,i*.09,-.5,.02,{line:.1});});
-  add(g,SPH(.42,18),A,0,.78,0,{s:[1,1.05,.9],line:.04});add(g,SPH(.33,14),'#f2f7c8',0,.72,.14,{s:[.95,1.05,.8]});add(g,BOX(.74,.12,.7),'#8a4a1c',0,.55,0,{line:.05});add(g,BOX(.16,.15,.06),'#ffd23f',0,.55,.37);
-  const h=pivot(g,0,1.3,0);P.head=h;add(h,SPH(.44,20),A,0,0,0,{s:[1.15,.8,1],line:.03});for(const s of[-1,1])add(h,SPH(.17,12),A,s*.24,.3,.12,{line:.06});heroEyes(h,.24,.33,.2,.12);add(h,BOX(.46,.035,.03),'#2f6a1a',0,-.12,.415);for(const s of[-1,1])add(h,SPH(.06,8),'#ff9fb0',s*.33,-.06,.33,{s:[1,.7,.5]});g.userData.P=P;g.userData.h=1.8;return g;}
-const HERO={z:{n:'ZHopper',f:()=>makeZHopper(),c:'#4f7fd0',hand:'#6b4a2e',hy:.5,sp:1,j:.8,d:'Hopper ekstra højt'},m:{n:'Mimi',f:()=>makeMimi(),c:'#7cbc3c',hand:'#2f2926',hy:.62,sp:1.08,j:0,d:'Løber hurtigt'},
-  k:{n:'Klo',f:()=>makeKlo(),c:'#e8482f',hand:'#e8482f',hy:.42,sp:.92,j:0,dmg:1,d:'Stærke klør, men lidt langsom'},p:{n:'Pip',f:()=>makePip(),c:'#25b06a',hand:'#25b06a',hy:.38,sp:1,j:0,glide:1,d:'Svæver, når Pip hopper'},f:{n:'Kvak',f:()=>makeKvak(),c:'#6cc93c',hand:'#4a9a2a',hy:.34,sp:.97,j:2,d:'Hopper allerhøjest'}};
-const HR=h=>HERO[h]||HERO.z,mkHero=h=>HR(h).f();
+/* =================== FIGURERNE: ZHopper og Mimi (god pirat), onde pirater og søsoldater =================== */
+function heroLimbs(g,P,ly,lx,c,shoe,ay,ax,arm){for(const s of[-1,1]){const leg=pivot(g,s*lx,ly,0);add(leg,CYL(.12,.11,ly-.1,10),c,0,-(ly-.1)/2,0,{line:.06});add(leg,BOX(.24,.2,.36),shoe,0,-ly+.1,.05,{line:.06});P[s<0?'lL':'lR']=leg;
+    const a=pivot(g,s*ax,ay,0);a.rotation.z=s*.5;arm(a,s);P[s<0?'aL':'aR']=a;}}
+/* ansigt: evil giver skrå øjenbryn, skævt smil og en spids tand */
+function face(h,skin,o){add(h,SPH(.38,20),skin,0,0,0,{line:.035});for(const s of[-1,1])if(!(o.patch&&s>0)){add(h,SPH(.105,12),'#ffffff',s*.15,.02,.3,{s:[1,o.evil?.85:1.2,.6],line:.09});add(h,SPH(.058,10),o.eye,s*.15,.01,.355);add(h,SPH(.02,6),'#ffffff',s*.15+.025,.04,.41,{shadow:false});}
+  if(o.patch){add(h,CYL(.13,.13,.05,14),'#141414',.15,.02,.34,{r:[Math.PI/2,0,0]});add(h,new THREE.TorusGeometry(.385,.022,6,30),'#141414',0,.07,0,{r:[Math.PI/2,.22,0]});}
+  for(const s of[-1,1])add(h,BOX(.19,.05,.05),o.brow,s*.15,o.evil?.135:.165,.36,{r:[0,0,o.evil?s*.5:-s*.08]});
+  add(h,SPH(.05,8),skin,0,-.06,.38);
+  if(o.evil){add(h,BOX(.2,.035,.03),'#4a1420',.03,-.18,.34,{r:[0,0,.22]});add(h,CONE(.03,.08,4),'#ffffff',.08,-.205,.355,{r:[Math.PI,0,0]});}else add(h,BOX(.15,.03,.03),'#5a2a2a',0,-.18,.34);
+  if(o.lash)for(const s of[-1,1])add(h,BOX(.08,.03,.03),'#141414',s*.27,.07,.29,{r:[0,0,s*.6]});}
+function makePirate(girl){const g=new THREE.Group(),P={},coat=girl?'#7a1838':'#2a2233',skin=girl?'#d9a47c':'#e2b48c',hair=girl?'#3a1a4a':'#1d1a1f';
+  heroLimbs(g,P,.52,.16,girl?'#2a2233':'#4a3340','#17121a',1.14,.34,(a,s)=>{add(a,CYL(.09,.11,.44,10),coat,0,-.2,0,{line:.05});add(a,CYL(.125,.125,.08,10),'#e0b030',0,-.4,0);if(!girl&&s>0)add(a,new THREE.TorusGeometry(.12,.035,6,12,4.5),'#dfe6ee',0,-.6,0,{line:.1});else add(a,SPH(.1,10),skin,0,-.5,0,{line:.07});});
+  add(g,CYL(.27,girl?.42:.35,.72,14),coat,0,.84,0,{line:.035});for(let i=0;i<4;i++){const y=.79+i*.1;add(g,BOX(.2,.07,.07),i%2?'#c8283a':'#f4efe4',0,y,(girl?.42:.35)-(y-.48)*(girl?.208:.111)-.018);}
+  add(g,CYL(.36,.38,.1,14),'#17121a',0,.68,0);add(g,BOX(.15,.14,.05),'#e0b030',0,.68,.38,{line:.08});
+  const h=pivot(g,0,1.5,0);P.head=h;face(h,skin,{evil:1,eye:girl?'#7a1fa0':'#b01818',brow:hair,patch:!girl,lash:girl});
+  if(girl){add(h,SPH(.4,16),hair,0,-.02,-.1,{s:[1.06,1.02,.9],line:.03});for(const s of[-1,1])add(h,SPH(.15,10),hair,s*.36,-.28,-.05,{s:[.75,2.1,.8],line:.05});add(h,SPH(.05,8),'#e0b030',.4,-.12,.14);}
+  else{add(h,SPH(.38,14),hair,0,-.06,-.09,{s:[1.03,.95,.9]});for(let i=-1;i<2;i++)add(h,SPH(.035,6),hair,i*.08,-.31,.24);}
+  P.cap=pivot(h,0,.05,-.02);P.cap.rotation.x=-.08;const bc=girl?'#17121a':'#b01828';add(P.cap,HEMI(.415),bc,0,.1,0,{line:.035});add(P.cap,CYL(.42,.42,.09,20),girl?'#c8283a':'#8a1220',0,.13,0);add(P.cap,SPH(.075,10),'#ffffff',0,.32,.34,{s:[1,1,.6]});add(P.cap,BOX(.07,.05,.04),'#ffffff',0,.25,.38);for(const s of[-1,1])add(P.cap,SPH(.018,6),'#141414',s*.028,.325,.39);
+  for(const s of[-1,1])add(P.cap,CONE(.07,.26,5),bc,-.36+s*.05,.02,-.22,{r:[2.5,0,s*.4],line:.08});
+  g.userData.P=P;g.userData.h=2;return g;}
+function makeSoldier(girl){const g=new THREE.Group(),P={},W='#f6f8fc',N='#24489e',skin=girl?'#edc4a0':'#b57b52',hair=girl?'#d98a2b':'#2e1f18';
+  heroLimbs(g,P,.52,.16,N,'#17121a',1.14,.34,(a)=>{add(a,CYL(.09,.105,.44,10),W,0,-.2,0,{line:.05});add(a,CYL(.12,.12,.08,10),N,0,-.4,0);add(a,SPH(.1,10),skin,0,-.5,0,{line:.07});});
+  add(g,CYL(.27,.36,.72,14),W,0,.84,0,{line:.035});for(const x of[-.09,.09])for(let i=0;i<3;i++)add(g,SPH(.032,8),'#e0b030',x,.78+i*.13,.32-i*.025);
+  add(g,CYL(.365,.38,.1,14),N,0,.62,0);add(g,BOX(.14,.13,.05),'#e0b030',0,.62,.37,{line:.08});add(g,CYL(.2,.3,.1,14),N,0,1.18,0);add(g,CONE(.1,.24,4),'#d3262e',0,1.08,.29,{r:[Math.PI,0,0]});
+  for(const s of[-1,1]){add(g,CYL(.13,.13,.06,12),'#e0b030',s*.31,1.2,0,{line:.08});}
+  const h=pivot(g,0,1.52,0);P.head=h;face(h,skin,{eye:'#2a2018',brow:hair,lash:girl});
+  add(h,SPH(.39,14),hair,0,girl?0:-.02,-.09,{s:[1.04,1,.9],line:.03});if(girl){for(const s of[-1,1])add(h,SPH(.12,10),hair,s*.36,-.16,.02,{s:[.7,1.9,.8],line:.05});add(h,SPH(.15,10),hair,0,-.12,-.5,{s:[.9,2,.9],line:.05});add(h,SPH(.09,8),N,0,.1,-.46);}
+  P.cap=pivot(h,0,.05,-.02);P.cap.rotation.x=-.08;add(P.cap,CYL(.4,.4,.14,20),N,0,.22,0,{line:.03});add(P.cap,CYL(.5,.41,.17,20),W,0,.37,0,{line:.03});add(P.cap,CYL(.34,.34,.04,16),'#17121a',0,.16,.2,{s:[1,1,.9]});add(P.cap,SPH(.075,10),'#e0b030',0,.25,.4,{s:[1,1,.5]});
+  g.userData.P=P;g.userData.h=2.05;return g;}
+const HERO={z:{n:'ZHopper',t:'ZHopper',f:()=>makeZHopper(),c:'#4f7fd0',hand:'#6b4a2e',hy:.5,sp:1,j:.8,d:'Hopper ekstra højt'},m:{n:'Mimi',t:'Mimi',f:()=>makeMimi(),c:'#7cbc3c',hand:'#2f2926',arm:'#2f2926',hy:.62,sp:1.08,j:0,d:'Løber hurtigt'},
+  op:{n:'Piratpigen',t:'Pige',f:()=>makePirate(true),c:'#c8283a',arm:'#7a1838',hand:'#d9a47c',hy:.36,sp:1,j:0},od:{n:'Piratdrengen',t:'Dreng',f:()=>makePirate(false),c:'#c8283a',arm:'#2a2233',hand:'#e2b48c',hy:.36,sp:1,j:0},
+  sp:{n:'Søsoldat-pigen',t:'Pige',f:()=>makeSoldier(true),c:'#2a62d6',arm:'#f6f8fc',hand:'#edc4a0',hy:.36,sp:1,j:0},sd:{n:'Søsoldat-drengen',t:'Dreng',f:()=>makeSoldier(false),c:'#2a62d6',arm:'#f6f8fc',hand:'#b57b52',hy:.36,sp:1,j:0}};
+const CAST={'God sørøver':['z','m'],'Dårlig sørøver':['op','od'],'Søsoldat':['sp','sd']};
+const HR=h=>HERO[h]||HERO.z,mkHero=h=>HR(h).f(),sailK=h=>h==='m'?'m':h==='op'||h==='od'?'pirat':'z';
+/* Klo, Pip og Kvak findes ikke mere. Et gemt spil med dem får en figur, der passer til rollen */
+const heroFix=(h,c)=>HERO[h]?h:(CAST[c]||CAST['God sørøver'])[h==='p'?(c&&c!=='God sørøver'?0:1):(c&&c!=='God sørøver'?1:0)];
 /* nye dyr: krabbe og skorpion løber frem som vildsvinet, og krokodillen slår i jorden som bjørnen */
 function makeCrit(T){const g=new THREE.Group(),P={legs:[]},b=pivot(g,0,0,0);P.body=b;
   if(T.kind==='krabbe'||T.kind==='skorpion'){const sk=T.kind==='skorpion',c=sk?'#b8702a':'#f0603a',d=sk?'#8a4a1a':'#c23f22';for(let i=0;i<6;i++){const s=i%2?1:-1,l=pivot(b,s*.45,.42,-.35+Math.floor(i/2)*.35);add(l,CYL(.06,.04,.6,6),d,s*.2,-.18,0,{r:[0,0,s*.9],line:.1});P.legs.push(l);}
@@ -414,7 +429,7 @@ function makeShip(lvl,fac,crewN=2){const g=new THREE.Group();const L=5.5+lvl*1.6
   const dk=(()=>{const P=[],U=[],I=[],n=16;for(let i=0;i<=n;i++){const z=-L/2+.02+(L+.9)*i/n,w=hullHW(z,L,W)-.07;P.push(-w,1.05,z,w,1.05,z);U.push(-w/1.6,z/3.2,w/1.6,z/3.2);if(i<n){const a=i*2;I.push(a,a+2,a+1,a+1,a+2,a+3);}}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));q.setIndex(I);q.computeVertexNormals();return q;})();
   const dm=add(g,dk,DECKM,0,0,0,{shadow:false});dm.receiveShadow=true;
   const bz=L/2+1.55,by=hullTop(bz,L);add(B,CYL(.05,.09,1.9,7),'#6b3f1c',0,by+.12,bz+.55,{r:[1.2,0,0],line:.1});add(B,SPH(.17,10),fac==='soldat'?'#ffffff':'#ffce45',0,by-.12,bz+.12,{line:.1});
-  const sails=[];const k=fac==='soldat'?'soldat':fac==='pirat'?'pirat':(typeof hero!=='undefined'&&hero==='m')?'m':'z';
+  const sails=[];const k=fac==='soldat'?'soldat':fac==='pirat'?'pirat':sailK(typeof hero!=='undefined'?hero:'z');
   for(let i=0;i<lvl;i++){const z=(lvl===1?0:(i/(lvl-1)-.5)*L*.55),H=6.2+lvl*.35;add(B,CYL(.09,.15,H,8),'#8a5a32',0,1+H/2,z,{line:.05});add(B,CYL(.2,.2,.1,10),'#e0b030',0,1.3,z);add(B,CYL(.42,.3,.35,10),'#8a5a32',0,H-.2,z,{line:.06});
     const sw=W*1.42,sh=2.7+lvl*.12,sy=4.3+lvl*.08;for(const y of[sy+sh/2,sy-sh/2])add(B,CYL(.06,.06,sw*1.1,7),'#6b3f1c',0,y,z+.12,{r:[0,0,Math.PI/2],line:.08});
     const s=new THREE.Mesh(sailGeo(sw,sh),TM({map:sailMap(k),side:THREE.DoubleSide},{rim:false,key:'sail'}));s.position.set(0,sy,z+.16);s.castShadow=true;g.add(s);sails.push(s);
@@ -552,25 +567,23 @@ if(TOUCH){$('touch').classList.add('on');
 /* ---------- start-billeder af figurerne ---------- */
 let pRen=null;function portrait(make){const r=pRen||(pRen=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}));r.setSize(240,280);
   const s=new THREE.Scene();s.add(new THREE.HemisphereLight('#fffbe8','#4a6a3a',.8));const l=new THREE.DirectionalLight('#fff',.6);l.position.set(2,4,5);s.add(l);
-  const c=new THREE.PerspectiveCamera(30,240/280,.1,50);c.position.set(0,1.9,6.5);c.lookAt(0,1.15,0);const m=make();m.rotation.y=.35;s.add(m);r.render(s,c);
+  const c=new THREE.PerspectiveCamera(30,240/280,.1,50);c.position.set(0,1.85,5.4);c.lookAt(0,1.2,0);const m=make();m.rotation.y=.35;s.add(m);r.render(s,c);
   return r.domElement.toDataURL();}
-try{for(const h in HERO)$('img'+h.toUpperCase()).src=portrait(HERO[h].f);if(pRen){pRen.dispose();if(pRen.forceContextLoss)pRen.forceContextLoss();pRen=null;}}catch(e){}
+const PIC={};try{for(const h in HERO)PIC[h]=portrait(HERO[h].f);$('imgG').src=PIC.z;$('imgB').src=PIC.od;$('imgS').src=PIC.sp;if(pRen){pRen.dispose();if(pRen.forceContextLoss)pRen.forceContextLoss();pRen=null;}}catch(e){}
 $('load').remove();$('start').hidden=false;
 function start(h,role){$('start').hidden=true;$('ship').hidden=true;Object.assign(G,{pack:[],paper:0,fpick:[false,false,false],mates:[],hats:[],hat:null,fruits:[],crew:0,bounty:0,rank:0,lvl:1,seen:'',isl:{},zones:[],mis:null,robN:0,role:null,jail:0,sea2:1,sx:undefined,sz:undefined});seen=new Uint8Array(MAPN*MAPN);mode='forest';$('map').hidden=true;$('tA').textContent='SLÅ';$('tJ').textContent='HOP';reset(h);$('bagBtn').hidden=false;running=true;beep(520,.12);beep(780,.15);G.role=role;applyHat(player,hero);
   if(role!=='God sørøver'){career=role;G.lastRank='Kadet';G.jail=1;shipFlag.material=M(role==='Søsoldat'?'#2a5cc9':'#222222');enterPrison();save();return;}
   save();
   toast(HR(h).n+' er i skoven! Følg den gule pil til det første område.',4);}
 /* et nyt spil sletter det gamle, så spillet spørger først */
-function pickRole(h){const c=$('shipCard'),B=(id,col,t,d)=>`<button id="${id}" style="background:${col}">${t}<span class="small">${d}</span></button>`,back=(id,f)=>{$(id).onclick=f;};$('ship').hidden=false;
-  c.innerHTML=`<h2>Hvad vil du være?</h2><div class="choices">${B('rS','#bfe3ff','Søsoldat','Du er vagt i fængslet og skal stoppe piraternes plan. Du får et fuldt kort over havet.')}${B('rP','#ffd2c4','Pirat','Du skal selv udforske havet.')}<button id="rX" style="background:#e7e2c9">Tilbage</button></div>`;
-  $('rS').onclick=()=>start(h,'Søsoldat');$('rX').onclick=()=>$('ship').hidden=true;
-  $('rP').onclick=()=>{c.innerHTML=`<h2>Hvilken slags pirat?</h2><div class="choices">${B('rG','#b9efa4','God pirat','Du hjælper folk. Du starter i skoven.')}${B('rB','#ffb3a8','Dårlig pirat','Du røver byer. Du starter i fængslet og skal flygte!')}<button id="rX" style="background:#e7e2c9">Tilbage</button></div>`;
-    $('rG').onclick=()=>start(h,'God sørøver');$('rB').onclick=()=>start(h,'Dårlig sørøver');$('rX').onclick=()=>pickRole(h);};}
-function askNew(h){const s=loadSave();if(!s||!s.hero)return pickRole(h);const g=s.G||{},w=(g.zones||[]).filter(Boolean).length,f=(g.fruits||[]).length,c=(g.mates||[]).length;
+function pickHero(role){const c=$('shipCard');$('ship').hidden=false;const T={'God sørøver':'Hvem vil du spille med?','Dårlig sørøver':'Hvem er den onde pirat?','Søsoldat':'Hvem er søsoldaten?'};
+  c.innerHTML=`<h2>${T[role]}</h2><div class="pick">${CAST[role].map(h=>`<button class="hero big" id="pick${h.toUpperCase()}"><img src="${PIC[h]||''}" alt="">${HERO[h].t}${HERO[h].d?`<span class="small">${HERO[h].d}</span>`:''}</button>`).join('')}</div><button id="rX" style="background:#e7e2c9">Tilbage</button>`;
+  for(const h of CAST[role])$('pick'+h.toUpperCase()).onclick=()=>start(h,role);$('rX').onclick=()=>$('ship').hidden=true;}
+function askNew(role){const s=loadSave();if(!s||!s.hero)return pickHero(role);const g=s.G||{},w=(g.zones||[]).filter(Boolean).length,f=(g.fruits||[]).length,c=(g.mates||[]).length;
   const L=[`${s.byr||0} byr`,s.career?((s.G||{}).jail?'i fængslet (':'et skib (')+s.career.toLowerCase()+')':`${w} af 10 områder`];if(c)L.push(`${c} i mandskabet`);if(f)L.push(f===1?'1 frugtkraft':`${f} frugtkræfter`);
   $('sureTxt').innerHTML=`Du har et gemt spil med <b>${HR(s.hero).n}</b>: ${L.slice(0,-1).join(', ')} og ${L[L.length-1]}.<br><b>Starter du forfra, bliver det slettet for altid.</b>`;
-  $('sure').hidden=false;$('sureNo').onclick=()=>{$('sure').hidden=true;continueGame(s);};$('sureYes').onclick=()=>{$('sure').hidden=true;pickRole(h);};$('sureX').onclick=()=>$('sure').hidden=true;$('sureNo').focus();}
-for(const h in HERO){const b=$('pick'+h.toUpperCase()),d=document.createElement('span');d.className='small';d.textContent=HERO[h].d;b.appendChild(d);b.onclick=()=>askNew(h);}
+  $('sure').hidden=false;$('sureNo').onclick=()=>{$('sure').hidden=true;continueGame(s);};$('sureYes').onclick=()=>{$('sure').hidden=true;pickHero(role);};$('sureX').onclick=()=>$('sure').hidden=true;$('sureNo').focus();}
+$('rG').onclick=()=>askNew('God sørøver');$('rB').onclick=()=>askNew('Dårlig sørøver');$('rS').onclick=()=>askNew('Søsoldat');
 
 /* ---------- fjender, der slår igen: røde felter på jorden viser, hvor slaget rammer ---------- */
 const WARN=[],wGC=new THREE.CircleGeometry(1,32).rotateX(-Math.PI/2),wGS=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,0,.5);
@@ -638,7 +651,7 @@ function strike(list,sc){
       if(d<a.T.r+(has('gummi')?3.6:1.7)&&Math.abs(ang(Math.atan2(dx,dz),P.dir))<(has('gummi')?1.7:1.4)){damage(a,P.x,P.z);if(has('ild')&&!a.dead)damage(a,P.x,P.z);if(G.hat==='svaerd'&&!a.dead)damage(a,P.x,P.z);if(has('is')&&!a.dead){a.st='stun';a.t=2;a.ice=true;}hit=true;}}
     if(has('klinge')){const g=new THREE.Group(),rg=new THREE.Mesh(new THREE.RingGeometry(.9,1.25,18,1,-Math.PI/2-.4*Math.PI,.8*Math.PI),new THREE.MeshBasicMaterial({color:'#bfe9ff',side:THREE.DoubleSide,transparent:true,opacity:.9}));rg.rotation.x=-Math.PI/2;g.add(rg);g.position.set(P.x,.9,P.z);g.rotation.y=P.dir;sc.add(g);bwaves.push({g,sc,x:P.x,z:P.z,dx:Math.sin(P.dir),dz:Math.cos(P.dir),t:.75,hit:new Set()});}
     if(mode==='forest'&&po.act&&!po.dead&&Math.hypot(po.x-P.x,po.z-P.z)<2.2){po.x+=Math.sin(P.dir)*2;po.z+=Math.cos(P.dir)*2;po.jerk=.2;toast('Slag virker ikke på Po. Hop på hans hoved!');}
-    if(mode==='island'&&land.B)for(const m of land.B.en){if(m.hp<=0)continue;const dx=m.x-P.x,dz=m.z-P.z,d=Math.hypot(dx,dz)||.01;if(d<(has('gummi')?4.4:2.4)+(m.boss?.4:0)&&Math.abs(ang(Math.atan2(dx,dz),P.dir))<1.4){hit=true;foeHit(m,1+(G.hat==='svaerd'?1:0)+(HR(hero).dmg||0)+(has('ild')?1:0),dx,dz,d);}}
+    if(mode==='island'&&land.B)for(const m of land.B.en){if(m.hp<=0)continue;const dx=m.x-P.x,dz=m.z-P.z,d=Math.hypot(dx,dz)||.01;if(d<(has('gummi')?4.4:2.4)+(m.boss?.4:0)&&Math.abs(ang(Math.atan2(dx,dz),P.dir))<1.4){hit=true;foeHit(m,1+(G.hat==='svaerd'?1:0)+(has('ild')?1:0),dx,dz,d);}}
     if(!hit&&toastT<=0&&list.some(a=>!a.dead&&Math.hypot(a.x-P.x,a.z-P.z)<4))toast('Vend dig mod dyret og slå!',1.5);}
   wantHit=false;
 }
@@ -684,7 +697,7 @@ function update(dt){
   if(P.z>SHORE+7){if(career){enterSea();return;}if(byr>=1000)openShip();else{P.z=SHORE+7;if(!career&&toastT<=0)toast(`Skibet koster 1000 byr. Du har ${byr} byr.`);}}
   const onG=P.y<=0;
   if(keys.j&&onG){P.vy=pw?14:(has('fjeder')?12.5:10)+HR(hero).j;beep(pw?330:440,.08);}
-  P.vy-=(HR(hero).glide&&P.vy<0?9:25)*dt;const py=P.y;P.y=Math.max(0,P.y+P.vy*dt);if(P.y===0&&P.vy<0)P.vy=0;
+  P.vy-=25*dt;const py=P.y;P.y=Math.max(0,P.y+P.vy*dt);if(P.y===0&&P.vy<0)P.vy=0;
   P.walk+=im*sp*dt*1.6;if(P.inv>0)P.inv-=dt;if(P.cd>0)P.cd-=dt;if(P.swing>0)P.swing-=dt;
   if(P.power>0&&(P.power-=dt)<=0)toast('Kraften er væk. Din krop er normal igen.');
   for(const f of fruits){if(f.cd>0)f.cd-=dt;if(f.visible&&!(f.cd>0)&&Math.hypot(P.x-f.position.x,P.z-f.position.z)<1.2){f.cd=6;giveFruit(f.userData.id,()=>{f.visible=false;G.fpick[fruits.indexOf(f)]=true;});}}
@@ -789,7 +802,7 @@ function makeHat(id){const h=new THREE.Group();
   if(id==='krone'){add(h,CYL(.34,.34,.22,16,1),'#f2c230',0,.11,0,{line:.05});for(let i=0;i<6;i++){const a=i/6*Math.PI*2;add(h,new THREE.ConeGeometry(.07,.2,5),'#f2c230',Math.cos(a)*.3,.3,Math.sin(a)*.3);add(h,SPH(.045,6),i%2?'#e2334f':'#3a8dde',Math.cos(a)*.34,.12,Math.sin(a)*.34);}}
   return h;}
 function applyHat(model,heroId){if(!model)return;const U=model.userData;if(U.hatG){U.hatG.parent.remove(U.hatG);U.hatG=null;}
-  if(!G.hat)return;U.hatG=makeHat(G.hat);U.hatG.position.y=HR(heroId).hy;U.P.head.add(U.hatG);}
+  if(U.P.cap)U.P.cap.visible=!G.hat;if(!G.hat)return;U.hatG=makeHat(G.hat);U.hatG.position.y=HR(heroId).hy;U.P.head.add(U.hatG);}
 
 /* ---------- havets scene ---------- */
 const sea=new THREE.Scene();sea.background=new THREE.Color('#c7f0ff');sea.fog=new THREE.Fog('#c7f0ff',70,250);const skyS=makeSky(sea);
@@ -841,7 +854,7 @@ function setFortFlag(I){I.flag.material=M(I.st.hp<=0?(isPirate()?'#1a1a1a':'#2a5
 /* ---------- spillerens skib ---------- */
 let S={x:0,z:30,dir:0,v:0,hp:6,cd:0,inv:0,slap:0},pship=null,captain=null,enemies=[],balls=[],seaTime=0,spawnT=3,prevJ=false,near=null,saveT=0;
 function buildPlayerShip(){if(pship)sea.remove(pship);const c=cap();pship=makeShip(SLV(),SFAC(),0);pship.scale.setScalar(SS);
-  for(const s of pship.userData.sails){s.material=TM({map:sailMap(SFAC()==='soldat'?'soldat':(c?c.hero:hero)==='m'?'m':'z'),side:THREE.DoubleSide,transparent:true,opacity:.4,depthWrite:false},{rim:false,key:'sail'});s.castShadow=false;}
+  for(const s of pship.userData.sails){s.material=TM({map:sailMap(SFAC()==='soldat'?'soldat':sailK(c?c.hero:hero)),side:THREE.DoubleSide,transparent:true,opacity:.4,depthWrite:false},{rim:false,key:'sail'});s.castShadow=false;}
   sea.add(pship);captain=mkHero(hero);captain.scale.setScalar(.8);pship.add(captain);applyHat(captain,hero);buildDeckLife();
   pship.userData.bar.visible=false;}
 function shipMax(){const r=cap();if(r)return r.max||6;return SHIPS[G.lvl].hp+(G.hat==='kaptajn'?2:0);}
@@ -1023,7 +1036,7 @@ const SAVE='zhoppers-gem-1';
 function save(){if(!hero||!running&&mode==='forest'&&!career&&byr===0)return;
   try{G.zones=ZONES.map(z=>!!z.won);G.seen=Array.from(seen).join('');
     if(mode!=='forest'){G.sx=S.x;G.sz=S.z;}localStorage.setItem(SAVE,JSON.stringify({hero,byr,career,mode:(mode==='island'||mode==='board')?'sea':mode,G}));}catch(e){}}
-function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE)||'null');}catch(e){return null;}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(s&&s.hero)s.hero=heroFix(s.hero,s.career);return s;}catch(e){return null;}}
 function continueGame(s){$('start').hidden=true;reset(s.hero);G.sea2=0;G.jail=0;Object.assign(G,s.G);growSea();byr=s.byr;career=s.career;if(evil())G.mis=null;
   if(G.seen&&G.seen.length===MAPN*MAPN)seen=Uint8Array.from(G.seen,c=>+c);fruits.forEach((f,i)=>f.visible=!(G.fpick&&G.fpick[i]));
   (G.zones||[]).forEach((w,i)=>{if(!w)return;const z=ZONES[i];z.won=true;won++;z.flagMat.color.set(HR(hero).c);
@@ -1429,7 +1442,7 @@ function landUpdate(dt){T+=dt;if(toastT>0&&(toastT-=dt)<=0)$('toast').classList.
   if(hm>1){ix/=hm;iz/=hm;}
   if(im>.15)P.dir=Math.atan2(ix,iz);if(L.bio.n==='sne og is'){const q=1-Math.pow(.02,dt);ix=P.gx=(P.gx||0)+(ix-(P.gx||0))*q;iz=P.gz=(P.gz||0)+(iz-(P.gz||0))*q;}
   P.x+=(ix*sp+P.kx)*dt;P.z+=(iz*sp+P.kz)*dt;P.kx*=Math.pow(.02,dt);P.kz*=Math.pow(.02,dt);P.walk+=im*sp*dt*1.6;if(P.inv>0)P.inv-=dt;if(P.cd>0)P.cd-=dt;if(P.swing>0)P.swing-=dt;
-  if(keys.j&&!lnear&&P.y<=0){P.vy=(has('fjeder')?12.5:10)+HR(hero).j;beep(440,.08);}P.vy-=(HR(hero).glide&&P.vy<0?9:25)*dt;const py=P.y;P.y=Math.max(0,P.y+P.vy*dt);if(P.y===0&&P.vy<0)P.vy=0;
+  if(keys.j&&!lnear&&P.y<=0){P.vy=(has('fjeder')?12.5:10)+HR(hero).j;beep(440,.08);}P.vy-=25*dt;const py=P.y;P.y=Math.max(0,P.y+P.vy*dt);if(P.y===0&&P.vy<0)P.vy=0;
   for(const o of L.obs){const dx=P.x-o.x,dz=P.z-o.z,d=Math.hypot(dx,dz),r=o.r+.45;if(d<r&&d>0){P.x=o.x+dx/d*r;P.z=o.z+dz/d*r;}}
   if(L.lava&&P.y<.5)for(const [a,b,r] of L.lava)if(Math.hypot(P.x-a,P.z-b)<r+.52)hurtLand(a,b,'Av! Lavaen er brændende varm.');
   for(const n of L.npcs){const dx=P.x-n.x,dz=P.z-n.z,d=Math.hypot(dx,dz);if(d<.8&&d>0&&n.g.visible){P.x=n.x+dx/d*.8;P.z=n.z+dz/d*.8;}}
@@ -1497,7 +1510,7 @@ const HEADS=['EFTERLYST: EN NY SØRØVER','DUSØREN STIGER!','FARLIG SØRØVER P
 let paperOpen=false;
 function checkPaper(){if(!isPirate()||paperOpen||!running||mode!=='sea')return;const i=G.paper||0;if(TH[i]===undefined||G.bounty<TH[i])return;
   G.paper=i+1;paperOpen=true;running=false;keys={};const nm=HR(hero).n;
-  $('paperImg').src=$('img'+(HERO[hero]?hero:'z').toUpperCase()).src;$('paperHead').textContent=HEADS[Math.min(i,HEADS.length-1)];$('paperAmt').textContent=G.bounty;
+  $('paperImg').src=PIC[HERO[hero]?hero:'z']||'';$('paperHead').textContent=HEADS[Math.min(i,HEADS.length-1)];$('paperAmt').textContent=G.bounty;
   $('paperTxt').textContent=`Søsoldaterne har sat en dusør på ${nm}. ${career==='God sørøver'?'Folk elsker dig, men loven vil have dig fanget.':'Du er bange for ingen, men nu jager de dig.'} ${i>=2?'Nu kommer der flere søsoldat-skibe!':'Pas på derude!'}`;
   const w=$('paperWrap');w.hidden=false;const p=$('paper');p.style.animation='none';void p.offsetWidth;p.style.animation='paperIn .9s cubic-bezier(.2,.8,.3,1) both';beep(300,.1);beep(240,.15);save();}
 $('paperOk').onclick=()=>{$('paperWrap').hidden=true;paperOpen=false;running=true;hud();};
@@ -1607,7 +1620,7 @@ function boardUpdate(dt){T+=dt;if(toastT>0&&(toastT-=dt)<=0)$('toast').classList
   P.x=Math.max(-5.6,Math.min(5.6,P.x));P.z=Math.max(-11.3,Math.min(11.3,P.z));
   if(P.cd>0)P.cd-=dt;if(P.swing>0)P.swing-=dt;if(P.inv>0)P.inv-=dt;
   if(((keys.j&&!prevJ)||wantHit)&&P.cd<=0){P.cd=.4;P.swing=.22;beep(250,.06,'triangle',.08);
-    const reach=has('gummi')?4.4:2.4,dmg=1+(G.hat==='svaerd'?1:0)+(HR(hero).dmg||0)+(has('ild')?1:0);
+    const reach=has('gummi')?4.4:2.4,dmg=1+(G.hat==='svaerd'?1:0)+(has('ild')?1:0);
     for(const m of B.en){if(m.hp<=0)continue;const dx=m.x-P.x,dz=m.z-P.z,d=Math.hypot(dx,dz)||.01;
       if(d<reach+(m.boss?.4:0)&&(Math.abs(ang(Math.atan2(dx,dz),P.dir))<1.4||(has('klinge')&&d<3.8)))foeHit(m,dmg,dx,dz,d);}}
   wantHit=false;prevJ=keys.j;
@@ -1723,7 +1736,7 @@ function buildWheel(p){const g=pivot(p,0,DY,helmZ()+.75);add(g,CYL(.1,.15,.95,8)
   const w=pivot(g,0,1.0,-.14);const rim=add(w,new THREE.TorusGeometry(.4,.045,8,28),'#a8642c');add(w,new THREE.TorusGeometry(.4,.062,8,28),OUT,0,0,0,{shadow:false});add(w,new THREE.TorusGeometry(.2,.03,6,20),'#e0b030');
   for(let i=0;i<8;i++){const s=pivot(w,0,0,0);s.rotation.z=i*Math.PI/4;add(s,CYL(.026,.026,.5,6),'#a8642c',0,.25,0);add(s,CYL(.03,.045,.18,6),i?'#8a4a1c':'#e2334f',0,.52,0,{line:.18});}
   add(w,CYL(.09,.09,.12,12),'#e0b030',0,0,0,{r:[Math.PI/2,0,0],line:.1});
-  handsG=new THREE.Group();w.parent.add(handsG);handsG.position.copy(w.position);const hc=HR(hero).hand,ac=hero==='m'?'#2f2926':HR(hero).c;
+  handsG=new THREE.Group();w.parent.add(handsG);handsG.position.copy(w.position);const hc=HR(hero).hand,ac=HR(hero).arm||HR(hero).c;
   for(const s of[-1,1]){add(handsG,SPH(.085,10),hc,s*.4,.06,-.05,{line:.1});add(handsG,CYL(.05,.075,.75,8),ac,s*.5,-.16,-.36,{r:[1.05,0,s*.25],line:.06});}
   return w;}
 /* kameraet: ved roret ser man roret foran sig, ved kanonen sigter man, og ellers følger man sin figur */
@@ -1880,7 +1893,7 @@ function mpTick(dt){if(!mpOn()&&!MP.rem.size)return;
     if(wantS&&(!r.sh||r.shK!==r.lvl+r.fac)){if(r.sh)sea.remove(r.sh);const g=makeShip(r.lvl||1,r.fac||'pirat-p',Math.min(4,(r.mates||[]).length));g.userData.bar.visible=false;g.scale.setScalar(SS);
       const l=label(r.nm||'Ven',300);l.position.set(0,9.6,0);g.add(l);sea.add(g);r.sh=g;r.shK=r.lvl+r.fac;r.dh=null;}
     {const own=shipIdOf(r),on=mode==='sea'&&r.m==='s',par=!on?null:own===myShipId()?pship:own===r.id?r.sh:(MP.rem.get(own)||{}).sh;
-      if(par){if(!r.dh){const c=mkHero(r.hero);c.scale.setScalar(.8);if(r.hat){const q=makeHat(r.hat);q.position.y=HR(r.hero).hy;c.userData.P.head.add(q);}const l=smallLabel(r.nm||'Ven',.32);l.position.y=2.6;c.add(l);r.dl=l;r.dh=c;r.dx=r.tx||0;r.dz=r.tz||0;}
+      if(par){if(!r.dh){const c=mkHero(r.hero);c.scale.setScalar(.8);if(r.hat){const q=makeHat(r.hat);q.position.y=HR(r.hero).hy;c.userData.P.head.add(q);if(c.userData.P.cap)c.userData.P.cap.visible=false;}const l=smallLabel(r.nm||'Ven',.32);l.position.y=2.6;c.add(l);r.dl=l;r.dh=c;r.dx=r.tx||0;r.dz=r.tz||0;}
         if(r.dh.parent!==par)par.add(r.dh);const kk=Math.min(1,dt*10),ox=r.dx,oz=r.dz;r.dx+=((r.tx||0)-r.dx)*kk;r.dz+=((r.tz||0)-r.dz)*kk;const mv=Math.hypot(r.dx-ox,r.dz-oz)>dt*.4;r.dh.position.set(r.dx,DY,r.dz);r.dh.rotation.y+=ang(r.td||0,r.dh.rotation.y)*kk;r.dl.visible=par===pship;limbs(r.dh,r.hero,T*10,mv,r.stn!=='walk');}
       if(r.dh)r.dh.visible=!!par;}
     if(wantF&&!r.fg){const g=mkHero(r.hero);const l=label(r.nm||'Ven',300);l.position.set(0,4.6,0);g.add(l);scene.add(g);r.fg=g;}

@@ -20,9 +20,9 @@ På skibet: E slipper eller tager roret og kanonen, V skifter mellem at stå ved
 - Fjenderne slår igen. Et rødt felt på jorden viser, hvor slaget rammer. Vildsvin løber lige frem (spring til side), og bjørne slår i jorden (løb væk, eller hop).
 - På fjendeskibene er der folk med sværd, folk med skjold (slå, når skjoldet er nede, eller bagfra), folk, der kaster kokosnødder, og på store skibe en kaptajn, der hvirvler rundt.
 - Et nyt spil spørger "Er du sikker?", før det sletter det gamle.
-- Fem figurer: ZHopper (hopper ekstra højt), Mimi (hurtig), Klo (stærk, men lidt langsom), Pip (svæver) og Kvak (hopper allerhøjest). Klo, Pip og Kvak er pladsholdere, til børnene har tegnet deres egne.
+- Først vælger man rolle, og så vælger man figur. God pirat: ZHopper (hopper ekstra højt) eller Mimi (hurtig). Ond pirat: en pige eller en dreng, der ser lidt onde ud. Søsoldat: en pige eller en dreng i uniform.
 - Meget store øer med op til tre byer hver, bakker, klipper med ramper, floder med broer, stier, skov og gemte kister. Tryk på kortet for at se det stort.
-- Når et nyt spil starter, vælger man først søsoldat eller pirat, og piraten vælger god eller dårlig.
+- Når et nyt spil starter, vælger man god pirat, ond pirat eller søsoldat:
   - God pirat: starter i skoven og sparer op til et skib (1000 byr).
   - Dårlig pirat: starter i en celle i fængslet, skal snige sig forbi vagterne, finde nøglen og stjæle et skib.
   - Søsoldat: er vagt i fængslet og skal forpurre piraternes plan. Så får man et skib og et fuldt kort over havet.
