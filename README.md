@@ -12,8 +12,8 @@ På skibet: E slipper eller tager roret og kanonen, V skifter mellem at stå ved
 ## Hvad kan man?
 - Skov: vind over dyr og Po, og tag deres områder (100 byr hver).
 - Skib: sejl, skyd, enter skibe og få mandskab.
-- Øer, landsbyer, forter, skjulte markeder og hattebutik.
-- Frugter med kræfter (men kroppen bliver slap). Rygsæk og handel.
+- Øer, landsbyer, forter, skjulte markeder og hattebutik med 12 hatte. Kun gode pirater kan købe hatte. Onde pirater kan stjæle dem: 11 tryk på 5 sekunder.
+- 12 frugter med hver sin kraft, for eksempel tråd, usynlig, operation, pote, lyn og jordskælv (men kroppen bliver slap). Rygsæk og handel.
 - Skibet: stå bag roret, gå rundt på dækket, og skyd med kanonerne.
 - Mandskab med navn og personlighed. Nogle er gode til sværd eller kanoner, og nogle har frugtkræfter.
 - Når man har spist en frugt, kan man falde sammen. Tryk hurtigt flere gange, ellers dør man!
