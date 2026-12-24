@@ -5,7 +5,7 @@ Et spil lavet ud fra børnenes egne tegninger. Hop, slå vildsvin og bjørne i s
 ## Sådan spiller du
 Åbn `index.html` i en browser (computer, tablet eller telefon). Filen `three.min.js` skal ligge ved siden af.
 
-**Computer:** WASD går, J eller mellemrum slår/skyder/går i land, B åbner rygsækken.
+**Computer:** WASD går, J eller mellemrum slår/skyder/går i land, B åbner rygsækken. Har man spist en frugt, er K og L to angreb, og Q skifter frugt.
 På skibet: E slipper eller tager roret og kanonen, V skifter mellem at stå ved roret og se skibet ovenfra.
 **Tablet og telefon:** brug styrepinden og knapperne på skærmen.
 
@@ -13,7 +13,9 @@ På skibet: E slipper eller tager roret og kanonen, V skifter mellem at stå ved
 - Skov: vind over dyr og Po, og tag deres områder (100 byr hver).
 - Skib: sejl, skyd, enter skibe og få mandskab.
 - Øer, landsbyer, forter, skjulte markeder og hattebutik med 12 hatte. Kun gode pirater kan købe hatte. Onde pirater kan stjæle dem: 11 tryk på 5 sekunder.
-- 12 frugter med hver sin kraft, for eksempel tråd, usynlig, operation, pote, lyn og jordskælv (men kroppen bliver slap). Rygsæk og handel.
+- 13 frugter med hver sin kraft, for eksempel tråd, usynlig, operation, pote, lyn, jordskælv og sod (men kroppen bliver slap). Rygsæk og handel.
+- Hver frugt giver to angreb på hver sin knap, for eksempel Ildkugle og Ildring. De skal lade op bagefter. På havet skyder skibet med kraften.
+- Søsoldater får lov at vælge en hat, hver gang de stiger i rang.
 - Skibet: stå bag roret, gå rundt på dækket, og skyd med kanonerne.
 - Mandskab med navn og personlighed. Nogle er gode til sværd eller kanoner, og nogle har frugtkræfter.
 - Når man har spist en frugt, kan man falde sammen. Tryk hurtigt flere gange, ellers dør man!
