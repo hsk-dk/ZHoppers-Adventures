@@ -11,7 +11,7 @@ På skibet: E slipper eller tager roret og kanonen, V skifter mellem at stå ved
 
 ## Hvad kan man?
 - Skov: vind over dyr og Po, og tag deres områder (100 byr hver).
-- Skib (1000 byr): vælg sørøver eller søsoldat, sejl, skyd, enter skibe og få mandskab.
+- Skib: sejl, skyd, enter skibe og få mandskab.
 - Øer, landsbyer, forter, skjulte markeder og hattebutik.
 - Frugter med kræfter (men kroppen bliver slap). Rygsæk og handel.
 - Skibet: stå bag roret, gå rundt på dækket, og skyd med kanonerne.
