@@ -16,6 +16,9 @@ På skibet: E slipper eller tager roret og kanonen, V skifter mellem at stå ved
 - 13 frugter med hver sin kraft, for eksempel tråd, usynlig, operation, pote, lyn, jordskælv og sod (men kroppen bliver slap). Rygsæk og handel.
 - Hver frugt giver to angreb på hver sin knap, for eksempel Ildkugle og Ildring. De skal lade op bagefter. På havet skyder skibet med kraften.
 - Søsoldater får lov at vælge en hat, hver gang de stiger i rang.
+- Alt ser ud, som om det er tegnet med farveblyant og tusch. ZHopper, Mimi og Po er bygget efter børnenes tegninger.
+- Der er fugle i træerne og fisk i havet. Fuglene flyver væk, når man kommer tæt på.
+- Står man stille lidt, vender figuren sig om og vinker.
 - Skibet: stå bag roret, gå rundt på dækket, og skyd med kanonerne.
 - Mandskab med navn og personlighed. Nogle er gode til sværd eller kanoner, og nogle har frugtkræfter.
 - Når man har spist en frugt, kan man falde sammen. Tryk hurtigt flere gange, ellers dør man!
