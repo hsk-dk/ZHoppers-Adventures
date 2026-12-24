@@ -20,14 +20,16 @@ På skibet: E slipper eller tager roret og kanonen, V skifter mellem at stå ved
 - Fjenderne slår igen. Et rødt felt på jorden viser, hvor slaget rammer. Vildsvin løber lige frem (spring til side), og bjørne slår i jorden (løb væk, eller hop).
 - På fjendeskibene er der folk med sværd, folk med skjold (slå, når skjoldet er nede, eller bagfra), folk, der kaster kokosnødder, og på store skibe en kaptajn, der hvirvler rundt.
 - Et nyt spil spørger "Er du sikker?", før det sletter det gamle.
-- Store øer med op til tre byer hver, stier, skov og gemte kister. Tryk på kortet for at se det stort.
+- Fem figurer: ZHopper (hopper ekstra højt), Mimi (hurtig), Klo (stærk, men lidt langsom), Pip (svæver) og Kvak (hopper allerhøjest). Klo, Pip og Kvak er pladsholdere, til børnene har tegnet deres egne.
+- Meget store øer med op til tre byer hver, bakker, klipper med ramper, floder med broer, stier, skov og gemte kister. Tryk på kortet for at se det stort.
 - Når et nyt spil starter, vælger man først søsoldat eller pirat, og piraten vælger god eller dårlig.
   - God pirat: starter i skoven og sparer op til et skib (1000 byr).
   - Dårlig pirat: starter i en celle i fængslet, skal snige sig forbi vagterne, finde nøglen og stjæle et skib.
   - Søsoldat: er vagt i fængslet og skal forpurre piraternes plan. Så får man et skib og et fuldt kort over havet.
 - Havet er stort. Pirater skal selv udforske det, før øerne kommer på kortet.
 - Øerne har hver sit landskab: strand, jungle, vulkan (pas på lavaen), bjerge, ørken og sump. Skatteøerne har ruiner eller sne og is.
-- Man kan slå og hoppe på øerne. Vilde dyr bor ude i naturen, og et vundet område giver 100 byr. I byerne er man i sikkerhed. Mister man alle hjerter, vågner man ved skibet og beholder sine byr.
+- Man kan slå og hoppe på øerne. Vilde dyr bor ude i naturen, og et vundet område giver 100 byr. Der er krabber på stranden, skorpioner i ørkenen og krokodiller i sumpen. I byerne er man i sikkerhed, og de ældste lader dig hvile for 20 byr. Mister man alle hjerter, vågner man ved skibet og taber op til 50 byr.
+- Den dårlige pirat får ingen missioner. Han kan kun røve byer: slå vagterne, og tag tre pengesække. En by kan røves igen, når man har røvet andre.
 - De ældste med et gult udråbstegn har missioner: besejr en ond pirat, stop en ond marinesoldat, fang en ged, sejl medicin til en anden ø, eller vind over de vilde dyr.
 - Den gule linje øverst viser altid dit næste mål, og pilen peger derhen. På telefon ligger resten i menuen øverst til højre.
 - Vejret skifter (sol, skyer, regn, torden, tåge og sne). Det er kun for øjet. Alle spillere har samme vejr. Prøv `?vejr=sne`.
