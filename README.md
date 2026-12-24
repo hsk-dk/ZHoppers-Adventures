@@ -21,6 +21,9 @@ På skibet: E slipper eller tager roret og kanonen, V skifter mellem at stå ved
 - På fjendeskibene er der folk med sværd, folk med skjold (slå, når skjoldet er nede, eller bagfra), folk, der kaster kokosnødder, og på store skibe en kaptajn, der hvirvler rundt.
 - Et nyt spil spørger "Er du sikker?", før det sletter det gamle.
 - Store øer med op til tre byer hver, stier, skov og gemte kister. Tryk på kortet for at se det stort.
+- Øerne har hver sit landskab: strand, jungle, vulkan (pas på lavaen), bjerge, ørken og sump. Skatteøerne har ruiner eller sne og is.
+- Man kan slå og hoppe på øerne. Vilde dyr bor ude i naturen, og et vundet område giver 100 byr. I byerne er man i sikkerhed. Mister man alle hjerter, vågner man ved skibet og beholder sine byr.
+- De ældste med et gult udråbstegn har missioner: besejr en ond pirat, stop en ond marinesoldat, fang en ged, sejl medicin til en anden ø, eller vind over de vilde dyr.
 - Den gule linje øverst viser altid dit næste mål, og pilen peger derhen. På telefon ligger resten i menuen øverst til højre.
 - Vejret skifter (sol, skyer, regn, torden, tåge og sne). Det er kun for øjet. Alle spillere har samme vejr. Prøv `?vejr=sne`.
 - Avisen "Den Daglige Bølge" viser din dusør.
