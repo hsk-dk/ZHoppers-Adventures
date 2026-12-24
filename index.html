@@ -1095,7 +1095,7 @@ function villains(dt){const L=land,B=L.B;if(!B.en.length)return;foesUpdate(dt);c
   if(b&&b.wait&&!left){b.wait=false;b.st='chase';toast(`${b.trick==='krog'?'"Nu bliver jeg vred!" Se op for krogen!':'"Så må jeg selv klare dig!"'}`,2.5);}
   if(b&&b.trick==='help'&&!b.called&&!b.wait&&b.hp>0&&b.hp<=b.max/2){b.called=true;fx('HJÆLP!',b.x,4,b.z,'#38b6ff',1);for(const s of[-1,1]){const q=landFoe(L,'sav',L.camp[0]+s*3,L.camp[1]-1,'marine');q.st='chase';}}
   const m=G.mis;if(m&&m.k==='boss'&&m.st==='go'&&b&&b.hp<=0&&!B.en.some(q=>q.hp>0)){m.st='ready';markElders();fx('HURRA!',P.x,4,P.z,'#ffd84d',1.1);beep(784,.1);beep(1046,.25);toast(`Du vandt over ${m.v}! Gå tilbage til den ældste i ${m.tn}.`,4);save();}}
-function goatTick(dt){const g=land.goat;if(!g)return;const m=G.mis,dx=P.x-g.x,dz=P.z-g.z,d=Math.hypot(dx,dz)||.01,nm=goatOf(m);let vx=0,vz=0;g.t-=dt;
+function goatTick(dt){const g=land.goat;if(!g)return;const m=G.mis&&G.mis.k==='ged'?G.mis:null,dx=P.x-g.x,dz=P.z-g.z,d=Math.hypot(dx,dz)||.01,nm=m?goatOf(m):'';if(!m){g.g.position.set(g.x,0,g.z);return;}let vx=0,vz=0;g.t-=dt;
   if(g.st==='eat'){if(d<4.5){g.st='run';g.t=3;}}
   else if(g.st==='run'){let a=Math.atan2(-dx,-dz)+Math.sin(T*2)*.5;const nx=g.x+Math.sin(a)*3,nz=g.z+Math.cos(a)*3;if(Math.hypot(nx,nz)>land.LR*.85)a=Math.atan2(-g.x,-g.z)+(dx*g.z-dz*g.x>0?1:-1)*.9;vx=Math.sin(a)*5;vz=Math.cos(a)*5;if(d>9)g.st='eat';}
   if(g.st!=='tame'&&d<1.4&&g.t<2.6){g.n++;beep(520,.12,'triangle',.08);beep(430,.2,'triangle',.08);if(g.n>=3){g.st='tame';fx('MÆÆH!',g.x,2.6,g.z,'#7ed957',.8);toast(`${nm} vil gerne med dig nu! Gå hjem til ${m.tn}.`,3.5);}else{fx('MÆÆH!',g.x,2.6,g.z,'#ffd84d',.7);g.st='run';g.t=3.2;const a=Math.atan2(-g.x,-g.z);g.kx=Math.sin(a)*13;g.kz=Math.cos(a)*13;toast(`Næsten! Fang ${nm} ${3-g.n} gang${g.n<2?'e':''} mere.`,2);}}
@@ -1112,7 +1112,7 @@ function misGoal(to){const m=G.mis,L=land;if(!m)return null;
   const t=L.towns[m.ti];if(m.st==='ready'||L.goat&&L.goat.st==='tame')return{t:m.st==='ready'?`Snak med den ældste i ${t.name}`:`Følg ${goatOf(m)} hjem til ${t.name}`,a:to(t.x-2.6,t.z-3.2)};
   if(m.k==='boss'){const l=L.B.en.filter(q=>!q.boss&&q.hp>0).length,d=Math.hypot(P.x-L.camp[0],P.z-L.camp[1]);return{t:d>9?`Find ${m.v}`:l?`Slå hjælperne først! ${l} tilbage`:`Vind over ${m.v}!`,a:d>6?to(...L.camp):null};}
   if(m.k==='ged'&&L.goat)return{t:`Fang ${goatOf(m)}! ${L.goat.n} af 3`,a:to(L.goat.x,L.goat.z)};
-  const i=L.den.findIndex((d,i)=>!L.I.st['den'+i]);return i<0?null:{t:'Vind over de vilde dyr',a:to(...L.den[i])};}
+  const i=(L.den||[]).findIndex((d,i)=>!L.I.st['den'+i]);return i<0?null:{t:'Vind over de vilde dyr',a:to(...L.den[i])};}
 
 /* store øer: hver ø kan have flere byer med deres egne folk, og stier fra broen til byerne */
 const TOWNS={v1:['Fiskerlejet','Nethavn'],v2:['Kokosbyen','Bananby','Strandby'],v3:['Mågeby','Fyrbyen'],v4:['Klippebyen','Bjergby','Grottedal'],v5:['Palmebyen','Junglelund'],v6:['Bådebyen','Sejlby','Krabbeby'],shop:['Hatteby']};
@@ -1796,7 +1796,7 @@ function uiTick(dt){
     if(g){setT($('gT'),g.t);const a=$('gA');a.style.display=g.a===null?'none':'';if(g.a!==null)a.style.transform=`rotate(${(g.a*57.3).toFixed(0)}deg)`;}
     document.body.classList.toggle('nomap',$('map').hidden);$('menuBtn').hidden=!on;}
   if(mode==='island'&&land&&(mapT-=dt)<=0){mapT=.25;drawLand($('map'));}
-  if(!TOUCH)return;if(jUp){jUp=false;keys.j=false;}
+  if(!TOUCH)return;
   let A=null,J=null;
   if(mode==='forest'){A='SLÅ';J='HOP';}
   else if(mode==='sea'){A=D.stn!=='walk'?'SKYD':deckNear&&deckNear.fn?'BRUG':null;J=near?(near.board?'KÆMP':near.e?'TAG':'LAND'):null;}
@@ -1865,7 +1865,7 @@ function wxTick(dt){const k=wxNow();if(k!==wKind){if((wKind==='regn'||wKind==='t
 let last=performance.now();
 let fsave=5;
 $('bagBtn').onclick=openBag;
-function loop(now){const raw=(now-last)/1000,dt=Math.min(.033,raw);last=now;uT.value+=dt;quality(raw);mpTick(dt);fxTick(dt);warnTick();faintTick(dt);deckUi();uiTick(dt);wxTick(dt);if(mode==='sea'){seaUpdate(dt);seaRender(dt);}else if(mode==='island'){landUpdate(dt);landRender(dt);}else if(mode==='board'){boardUpdate(dt);boardRender(dt);}else{update(dt);render(dt);if(running&&(fsave-=dt)<=0){fsave=5;save();}}requestAnimationFrame(loop);}
+function loop(now){requestAnimationFrame(loop);const jRel=jUp;const raw=(now-last)/1000,dt=Math.min(.033,raw);last=now;uT.value+=dt;quality(raw);mpTick(dt);fxTick(dt);warnTick();faintTick(dt);deckUi();uiTick(dt);wxTick(dt);const sf=(f,x)=>{try{f(x);}catch(e){console.error(e.stack||e);}};if(mode==='sea'){sf(seaUpdate,dt);sf(seaRender,dt);}else if(mode==='island'){sf(landUpdate,dt);sf(landRender,dt);}else if(mode==='board'){sf(boardUpdate,dt);sf(boardRender,dt);}else{sf(update,dt);sf(render,dt);if(running&&(fsave-=dt)<=0){fsave=5;save();}}if(jRel&&jUp){jUp=false;keys.j=false;}}
 reset('z');running=false;requestAnimationFrame(loop);
 window.__dbg=()=>({closePanel,landUpdate,hudNow:hud,near:()=>lnear,misStart,elderPanel,hurtLand,setCareer:c=>{career=c;},hearts,uiTick2:0,toForest,leaveIsland,update,boardUpdate,press:()=>{wantHit=true;},setKeys:k=>{keys=k;},setHearts:h=>{hearts=h;},reset,boardNow:()=>board,wc,uiTick,openMenu,openMap,deckNear,D,setStn,leaveStn,genMate,addMate,eatFruit,faintStart,goAboard,leaveAboard,fx,puff,cam,R,Q:()=>Q,FA:()=>FA,setT:v=>faintT=v,setTop:v=>viewTop=v,buildPlayerShip,balls,spawnEnemy,buildIslands,board,startBoard,crippleEnemy,checkPaper,giveFruit,tradeFruit,land,enterIsland,fruitFlow,bwaves,P,animals,po,ZONES,byr,won,hearts,S,G,enemies,ISL,mode,setByr:v=>{byr=v;hud();}});
 }
