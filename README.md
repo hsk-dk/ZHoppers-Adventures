@@ -21,6 +21,11 @@ På skibet: E slipper eller tager roret og kanonen, V skifter mellem at stå ved
 - På fjendeskibene er der folk med sværd, folk med skjold (slå, når skjoldet er nede, eller bagfra), folk, der kaster kokosnødder, og på store skibe en kaptajn, der hvirvler rundt.
 - Et nyt spil spørger "Er du sikker?", før det sletter det gamle.
 - Store øer med op til tre byer hver, stier, skov og gemte kister. Tryk på kortet for at se det stort.
+- Når et nyt spil starter, vælger man først søsoldat eller pirat, og piraten vælger god eller dårlig.
+  - God pirat: starter i skoven og sparer op til et skib (1000 byr).
+  - Dårlig pirat: starter i en celle i fængslet, skal snige sig forbi vagterne, finde nøglen og stjæle et skib.
+  - Søsoldat: er vagt i fængslet og skal forpurre piraternes plan. Så får man et skib og et fuldt kort over havet.
+- Havet er stort. Pirater skal selv udforske det, før øerne kommer på kortet.
 - Øerne har hver sit landskab: strand, jungle, vulkan (pas på lavaen), bjerge, ørken og sump. Skatteøerne har ruiner eller sne og is.
 - Man kan slå og hoppe på øerne. Vilde dyr bor ude i naturen, og et vundet område giver 100 byr. I byerne er man i sikkerhed. Mister man alle hjerter, vågner man ved skibet og beholder sine byr.
 - De ældste med et gult udråbstegn har missioner: besejr en ond pirat, stop en ond marinesoldat, fang en ged, sejl medicin til en anden ø, eller vind over de vilde dyr.
