@@ -122,6 +122,8 @@ body.fon .card{padding:14px 14px 18px;border-radius:20px}body.fon .card h2{font-
   </div>
 </div>
 
+<div class="over" id="sure" hidden style="z-index:8"><div class="card" role="alertdialog" aria-labelledby="sureT"><h2 id="sureT">Er du sikker?</h2><p id="sureTxt"></p><div class="choices"><button id="sureNo" style="background:#b9efa4">Nej, fortsæt det gamle spil</button><button id="sureYes" style="background:#ffb3a8">Ja, slet det, og start forfra</button><button id="sureX" style="background:#e7e2c9">Tilbage</button></div></div></div>
+
 <div class="over" id="ship" hidden><div class="card" id="shipCard"></div></div>
 
 <div id="cross" hidden></div><div id="deckWrap"><button id="viewBtn" hidden></button><button id="deckBtn" hidden></button></div>
@@ -331,8 +333,8 @@ function makePo(){
     add(e,SPH(.07),'#111',s*.07,-.35,.05);add(e,SPH(.05),'#111',s*.07,-.15,.08);L.push({g:e,ax:'z',a:s*.5,w:0,r:s*.5,k:14});}
   g.userData={L,head,body};return g;}
 
-const BOAR={name:'Vildsvin',hp:2,r:.8,h:.95,sp:4.2,lunge:10,col:'#5d4636'};
-const BEAR={name:'Bjørn',hp:4,r:1.1,h:1.5,sp:3.3,lunge:8,col:'#5a3a22'};
+const BOAR={name:'Vildsvin',hp:3,r:.8,h:.95,sp:4.2,lunge:12.5,col:'#5d4636'};
+const BEAR={name:'Bjørn',hp:5,r:1.1,h:1.5,sp:3.7,lunge:8,col:'#5a3a22'};
 function makeAnimal(T){
   const g=new THREE.Group(),P={legs:[]};const big=T===BEAR;
   const c1=big?'#5a3a22':'#5d4636',c2=big?'#8a6040':'#8b6a52';
@@ -470,7 +472,7 @@ const arrowG=new THREE.Group();arrowG.add(arrow);arrow.position.z=1.9;scene.add(
 const swoosh=new THREE.Mesh(new THREE.RingGeometry(1.1,1.9,20,1,-Math.PI*.35,Math.PI*.7),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
 swoosh.rotation.x=-Math.PI/2;const swooshG=new THREE.Group();swooshG.add(swoosh);scene.add(swooshG);
 
-function spawnAnimals(){for(const a of animals)scene.remove(a.g);animals=[];
+function spawnAnimals(){warnClear(scene);for(const a of animals)scene.remove(a.g);animals=[];
   ZONES.forEach((z,zi)=>{z.won=false;z.flagMat.color.set('#8a5a32');[...z.a].forEach((c,i)=>{const T=c==='b'?BEAR:BOAR;const g=makeAnimal(T);
     const an=i/z.a.length*Math.PI*2,x=z.p[0]+Math.cos(an)*2.5,zz=z.p[1]+Math.sin(an)*2.5;g.position.set(x,0,zz);scene.add(g);
     animals.push({g,T,zi,hx:x,hz:zz,x,z:zz,hp:T.hp,st:'idle',t:rnd()*2,tx:x,tz:zz,dir:0,dead:false,fade:0,hitOnce:false,flash:0,kx:0,kz:0});});});}
@@ -517,7 +519,42 @@ try{$('imgZ').src=portrait(makeZHopper);$('imgM').src=portrait(makeMimi);}catch(
 $('load').remove();$('start').hidden=false;
 function start(h){$('start').hidden=true;Object.assign(G,{pack:[],paper:0,fpick:[false,false,false],mates:[],hats:[],hat:null,fruits:[],crew:0,bounty:0,rank:0,lvl:1,seen:'',isl:{},zones:[]});seen=new Uint8Array(MAPN*MAPN);mode='forest';$('map').hidden=true;$('tA').textContent='SLÅ';$('tJ').textContent='HOP';reset(h);$('bagBtn').hidden=false;save();running=true;beep(520,.12);beep(780,.15);
   toast((h==='z'?'ZHopper':'Mimi')+' er i skoven! Følg den gule pil til det første område.',4);}
-$('pickZ').onclick=()=>start('z');$('pickM').onclick=()=>start('m');
+/* et nyt spil sletter det gamle, så spillet spørger først */
+function askNew(h){const s=loadSave();if(!s||!s.hero)return start(h);const g=s.G||{},w=(g.zones||[]).filter(Boolean).length,f=(g.fruits||[]).length,c=(g.mates||[]).length;
+  const L=[`${s.byr||0} byr`,s.career?'et skib ('+s.career.toLowerCase()+')':`${w} af 10 områder`];if(c)L.push(`${c} i mandskabet`);if(f)L.push(f===1?'1 frugtkraft':`${f} frugtkræfter`);
+  $('sureTxt').innerHTML=`Du har et gemt spil med <b>${s.hero==='z'?'ZHopper':'Mimi'}</b>: ${L.slice(0,-1).join(', ')} og ${L[L.length-1]}.<br><b>Starter du forfra, bliver det slettet for altid.</b>`;
+  $('sure').hidden=false;$('sureNo').onclick=()=>{$('sure').hidden=true;continueGame(s);};$('sureYes').onclick=()=>{$('sure').hidden=true;start(h);};$('sureX').onclick=()=>$('sure').hidden=true;$('sureNo').focus();}
+$('pickZ').onclick=()=>askNew('z');$('pickM').onclick=()=>askNew('m');
+
+/* ---------- fjender, der slår igen: røde felter på jorden viser, hvor slaget rammer ---------- */
+const WARN=[],wGC=new THREE.CircleGeometry(1,32).rotateX(-Math.PI/2),wGS=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,0,.5);
+const wM1=new THREE.MeshBasicMaterial({color:'#ff2f46',transparent:true,opacity:.3,depthWrite:false}),wM2=new THREE.MeshBasicMaterial({color:'#ff2f46',transparent:true,opacity:.42,depthWrite:false});
+/* kind 'c' = rund, 's' = stribe. p går fra 0 til 1, og når den er fyldt, falder slaget */
+function warn(o,sc,kind,x,z,w,l,dir,p){if(!o.mk){const g=new THREE.Group(),G=kind==='c'?wGC:wGS,a=new THREE.Mesh(G,wM1),b=new THREE.Mesh(G,wM2);b.position.y=.02;a.renderOrder=1;b.renderOrder=2;g.add(a,b);o.mk={g,a,b,sc};WARN.push(o.mk);sc.add(g);}
+  const m=o.mk;m.on=2;m.g.visible=true;m.g.position.set(x,.2,z);m.g.rotation.y=dir||0;p=Math.max(.02,Math.min(1,p));if(kind==='c'){m.a.scale.set(w,1,w);m.b.scale.set(w*p,1,w*p);}else{m.a.scale.set(w,1,l);m.b.scale.set(w,1,l*p);}}
+function warnTick(){for(const m of WARN)if(m.on&&--m.on<=0)m.g.visible=false;}
+function warnClear(sc){for(let i=WARN.length-1;i>=0;i--)if(WARN[i].sc===sc){sc.remove(WARN[i].g);WARN.splice(i,1);}}
+const frontOf=(o,x,z,w=1.15)=>Math.abs(ang(Math.atan2(x-o.x,z-o.z),o.dir))<w;
+/* skovens dyr: vildsvinet løber lige frem, og bjørnen rejser sig og slår i jorden */
+const ATK=['aim','charge','rise'],turnFree=()=>animals.filter(b=>!b.dead&&ATK.includes(b.st)).length<2;
+function dizzy(a,t){a.st='dizzy';a.t=t;}
+function animalAct(a,dt,d,dx,dz,hd,mv){const bear=a.T===BEAR,near=turnFree();
+  if(a.st==='stun'){if(a.t<=0){if(a.ice){a.ice=false;a.st='chase';}else if(bear){a.st=d<4?'rise':'chase';a.t=.7;}else{a.st='aim';a.t=.5;}if(ATK.includes(a.st))fx('!',a.x,a.T.h+1.7,a.z,'#ff4d4d',.5);}}
+  else if(a.st==='chase'){
+    if(d>14||hd>17){a.st='home';return;}
+    if(bear){if(d<a.T.r+2&&near){a.st='rise';a.t=.9;fx('!',a.x,a.T.h+1.7,a.z,'#ff4d4d',.5);}else if(d>a.T.r+1.2){mv.x=dx/d*a.T.sp;mv.z=dz/d*a.T.sp;}}
+    else if(d<7.5&&near){a.st='aim';a.t=.8;fx('!',a.x,a.T.h+1.7,a.z,'#ff4d4d',.5);}
+    else{const s=d>6?1:d<4?-.7:0,k=(a.hx*7|0)%2?1:-1;mv.x=(dx/d*s-dz/d*.6*k)*a.T.sp;mv.z=(dz/d*s+dx/d*.6*k)*a.T.sp;}}
+  else if(a.st==='aim'){if(a.t>.18)a.dir=Math.atan2(dx,dz);warn(a,scene,'s',a.x,a.z,1.5,9.5,a.dir,1-a.t/.8);if(a.t<=0){a.st='charge';a.t=.8;a.lx=Math.sin(a.dir);a.lz=Math.cos(a.dir);a.hitOnce=false;beep(140,.12,'sawtooth',.05);}}
+  else if(a.st==='charge'){mv.x=a.lx*a.T.lunge;mv.z=a.lz*a.T.lunge;
+    if(!a.hitOnce&&d<a.T.r+.55&&P.y<a.T.h*.8){a.hitOnce=true;hurt(a.x,a.z,'Av! Spring til side, når vildsvinet løber.');}
+    const tr=trees.find(t=>!t.deco&&Math.hypot(t.x-a.x,t.z-a.z)<.45*t.s+a.T.r*.8);
+    if(tr){fx('BONK!',a.x,2.6,a.z,'#ffd84d',.9);beep(110,.15,'square',.07);a.x-=a.lx*.5;a.z-=a.lz*.5;mv.x=mv.z=0;dizzy(a,2.2);}else if(a.t<=0)dizzy(a,1.4);}
+  else if(a.st==='rise'){if(a.t>.3)a.dir=Math.atan2(dx,dz);const cx=a.x+Math.sin(a.dir)*1.5,cz=a.z+Math.cos(a.dir)*1.5;warn(a,scene,'c',cx,cz,2.5,0,0,1-a.t/.9);
+    if(a.t<=0){fx('BRAG!',cx,2,cz,'#ff8a1f',1);puff(cx,.3,cz,9,'#d8c7a0',scene,1.3);beep(70,.25,'sawtooth',.09);if(Math.hypot(P.x-cx,P.z-cz)<2.5&&P.y<.7)hurt(a.x,a.z,'Av! Løb ud af det røde felt, eller hop.');dizzy(a,1.25);}}
+  else if(a.st==='dizzy'){if(a.t<=0){a.st=bear?'chase':'back';a.t=.8;}}
+  else if(a.st==='back'){mv.x=-dx/d*a.T.sp;mv.z=-dz/d*a.T.sp;if(a.t<=0||d>7)a.st='chase';}}
+function starry(o,on,h){if(on&&!o.star){o.star=new THREE.Group();for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.17),M('#ffd84d'));m.position.set(Math.cos(i*2.09)*.6,0,Math.sin(i*2.09)*.6);o.star.add(m);}o.g.add(o.star);o.star.position.y=h;}if(o.star){o.star.visible=on;o.star.rotation.y=T*5;}}
 
 /* ---------- skib og karriere ---------- */
 function openShip(){shipOpen=true;running=false;keys={};byr-=1000;hud();$('ship').hidden=false;
@@ -535,14 +572,16 @@ function done(c){career=c;beep(660,.15);beep(990,.2);shipFlag.material=M(c==='S�
 
 /* ---------- spil-logik ---------- */
 const ang=(a,b)=>{let d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d;};
-function hurt(fx,fz,why){if(P.inv>0)return;if(has('sten')&&(G.hitN=(G.hitN||0)+1)%2){P.inv=.8;toast('Stenhud! Det gjorde ikke ondt.');return;}hearts--;P.inv=1.5;const d=Math.hypot(P.x-fx,P.z-fz)||1;P.kx=(P.x-fx)/d*12;P.kz=(P.z-fz)/d*12;P.vy=6;beep(160,.25,'sawtooth',.07);
+function hurt(fromX,fromZ,why){if(P.inv>0)return;if(has('sten')&&(G.hitN=(G.hitN||0)+1)%2){P.inv=.8;toast('Stenhud! Det gjorde ikke ondt.');return;}hearts--;P.inv=1.5;const d=Math.hypot(P.x-fromX,P.z-fromZ)||1;P.kx=(P.x-fromX)/d*12;P.kz=(P.z-fromZ)/d*12;P.vy=6;beep(160,.25,'sawtooth',.07);
   if(hearts<=0){toast('Av! Du løber hjem og puster ud. Prøv igen!',3.5);hearts=5;P.x=0;P.z=12;P.y=0;P.kx=P.kz=0;if(po.act){po.x=P.x+30;po.z=P.z-30;po.freeze=3;}}
   else toast(why);hud();}
-function winZone(zi){const z=ZONES[zi];z.won=true;won++;const gg=gain(100);z.flagMat.color.set(hero==='z'?'#4f7fd0':'#7cbc3c');beep(784,.1);beep(1046,.2);
-  toast(`Du vandt området "${z.name}"! +${gg} byr`,3.5);hud();save();
+function winZone(zi){const z=ZONES[zi];z.won=true;won++;const gg=gain(100),hh=hearts<5;hearts=Math.min(5,hearts+1);z.flagMat.color.set(hero==='z'?'#4f7fd0':'#7cbc3c');beep(784,.1);beep(1046,.2);
+  toast(`Du vandt området "${z.name}"! +${gg} byr${hh?" og et hjerte":""}`,3.5);hud();save();
   if(won===1){po.act=true;po.g.visible=true;po.x=P.x+18;po.z=P.z-18;po.freeze=2;setTimeout(()=>toast('Åh nej, Po er kommet! Hop på hans hoved for at vinde over ham.',4.5),3600);}
   if(byr>=1000&&!career)setTimeout(()=>toast('Du har 1000 byr! Følg pilen ned til havnen og køb dit skib.',5),4000);}
-function damage(a,fromX,fromZ){a.hp--;fx(pick(['POW!','BAM!','KLASK!','BONK!']),a.x,a.T.h+1.5,a.z,pick(['#ffd84d','#ff8a1f','#ff5c8a']),.85);puff(a.x,a.T.h*.6,a.z,4,'#fff4c9');a.flash=.25;a.st='stun';a.t=.6;const d=Math.hypot(a.x-fromX,a.z-fromZ)||1;a.kx=(a.x-fromX)/d*9;a.kz=(a.z-fromZ)/d*9;beep(500,.07);
+function damage(a,fromX,fromZ,over){if(a.st==='charge'&&!over&&frontOf(a,fromX,fromZ)){fx('KLONK!',a.x,a.T.h+1.4,a.z,'#cfd8e3',.7);beep(900,.06,'triangle',.08);return;}
+  a.hp--;fx(pick(['POW!','BAM!','KLASK!','BONK!']),a.x,a.T.h+1.5,a.z,pick(['#ffd84d','#ff8a1f','#ff5c8a']),.85);puff(a.x,a.T.h*.6,a.z,4,'#fff4c9');a.flash=.25;const d=Math.hypot(a.x-fromX,a.z-fromZ)||1,kb=a.hp<=0?9:a.st==='dizzy'?1.5:4;beep(500,.07);
+  if(a.hp<=0||a.st!=='aim'&&a.st!=='rise'&&a.st!=='charge'){a.kx=(a.x-fromX)/d*kb;a.kz=(a.z-fromZ)/d*kb;if(a.st!=='dizzy'){a.st='stun';a.t=.3;}}
   if(a.hp<=0){a.dead=true;a.st='flee';a.t=1.6;const z=ZONES[a.zi];if(animals.every(b=>b.zi!==a.zi||b.dead))winZone(a.zi);else toast(`${a.T.name} løber væk!`,1.6);}}
 
 function update(dt){
@@ -565,13 +604,13 @@ function update(dt){
   // slå
   if(wantHit&&P.cd<=0){P.cd=.35;P.swing=.22;beep(250,.06,'triangle',.08);let hit=false;
     for(const a of animals){if(a.dead)continue;const dx=a.x-P.x,dz=a.z-P.z,d=Math.hypot(dx,dz);
-      if(d<a.T.r+(has('gummi')?3.6:1.7)&&Math.abs(ang(Math.atan2(dx,dz),P.dir))<(has('gummi')?1.7:1.4)){damage(a,P.x,P.z);if(has('ild')&&!a.dead)damage(a,P.x,P.z);if(G.hat==='svaerd'&&!a.dead)damage(a,P.x,P.z);if(has('is')&&!a.dead)a.t=2.4;hit=true;}}
+      if(d<a.T.r+(has('gummi')?3.6:1.7)&&Math.abs(ang(Math.atan2(dx,dz),P.dir))<(has('gummi')?1.7:1.4)){damage(a,P.x,P.z);if(has('ild')&&!a.dead)damage(a,P.x,P.z);if(G.hat==='svaerd'&&!a.dead)damage(a,P.x,P.z);if(has('is')&&!a.dead){a.st='stun';a.t=2;a.ice=true;}hit=true;}}
     if(has('klinge')){const g=new THREE.Group(),rg=new THREE.Mesh(new THREE.RingGeometry(.9,1.25,18,1,-Math.PI/2-.4*Math.PI,.8*Math.PI),new THREE.MeshBasicMaterial({color:'#bfe9ff',side:THREE.DoubleSide,transparent:true,opacity:.9}));rg.rotation.x=-Math.PI/2;g.add(rg);g.position.set(P.x,.9,P.z);g.rotation.y=P.dir;scene.add(g);bwaves.push({g,x:P.x,z:P.z,dx:Math.sin(P.dir),dz:Math.cos(P.dir),t:.75,hit:new Set()});}
     if(po.act&&!po.dead&&Math.hypot(po.x-P.x,po.z-P.z)<2.2){po.x+=Math.sin(P.dir)*2;po.z+=Math.cos(P.dir)*2;po.jerk=.2;toast('Slag virker ikke på Po. Hop på hans hoved!');}
     if(!hit&&toastT<=0&&animals.some(a=>!a.dead&&Math.hypot(a.x-P.x,a.z-P.z)<4))toast('Vend dig mod dyret og slå!',1.5);}
   wantHit=false;
   for(const w of bwaves){w.t-=dt;w.x+=w.dx*17*dt;w.z+=w.dz*17*dt;w.g.position.set(w.x,.9,w.z);w.g.scale.setScalar(1+(.75-w.t)*2);w.g.children[0].material.opacity=Math.max(0,w.t/.75);
-    for(const a of animals)if(!a.dead&&!w.hit.has(a)&&Math.hypot(a.x-w.x,a.z-w.z)<a.T.r+1.6){w.hit.add(a);damage(a,w.x-w.dx*2,w.z-w.dz*2);}
+    for(const a of animals)if(!a.dead&&!w.hit.has(a)&&Math.hypot(a.x-w.x,a.z-w.z)<a.T.r+1.6){w.hit.add(a);damage(a,w.x-w.dx*2,w.z-w.dz*2,1);}
     if(w.t<=0)scene.remove(w.g);}
   bwaves=bwaves.filter(w=>w.t>0);
   // dyr
@@ -579,21 +618,16 @@ function update(dt){
     if(a.dead){if(a.st==='flee'){a.t-=dt;a.x+=a.kx*dt;a.z+=a.kz*dt;a.g.scale.setScalar(Math.max(.01,a.t/1.6));if(a.t<=0){a.st='gone';a.g.visible=false;}}continue;}
     const dx=P.x-a.x,dz=P.z-a.z,d=Math.hypot(dx,dz),hd=Math.hypot(a.x-a.hx,a.z-a.hz);let mvx=0,mvz=0;
     a.t-=dt;a.flash=Math.max(0,a.flash-dt);
-    if(a.st==='stun'){if(a.t<=0)a.st='chase';}
+    if(!['idle','home'].includes(a.st)){const mv={x:0,z:0};animalAct(a,dt,d||.01,dx,dz,hd,mv);mvx=mv.x;mvz=mv.z;}
     else if(a.st==='idle'){if(a.t<=0){a.t=2+rnd()*2;a.tx=a.hx+(rnd()-.5)*5;a.tz=a.hz+(rnd()-.5)*5;}
       const ex=a.tx-a.x,ez=a.tz-a.z,e=Math.hypot(ex,ez);if(e>.3){mvx=ex/e*1.4;mvz=ez/e*1.4;}
       if(d<9&&P.inv<=0)a.st='chase';}
-    else if(a.st==='chase'){if(d>13||hd>16){a.st='home';}else if(d<a.T.r+1.6){a.st='wind';a.t=.6;}else{mvx=dx/d*a.T.sp;mvz=dz/d*a.T.sp;}}
-    else if(a.st==='wind'){a.dir=Math.atan2(dx,dz);if(a.t<=0){a.st='lunge';a.t=.35;a.lx=Math.sin(a.dir);a.lz=Math.cos(a.dir);a.hitOnce=false;}}
-    else if(a.st==='lunge'){mvx=a.lx*a.T.lunge;mvz=a.lz*a.T.lunge;
-      if(!a.hitOnce&&d<a.T.r+.6&&P.y<a.T.h*.8){a.hitOnce=true;hurt(a.x,a.z,a.T===BEAR?'Av! Bjørnen ramte dig.':'Av! Vildsvinet stangede dig.');}
-      if(a.t<=0){a.st='chase';a.t=0;}}
     else if(a.st==='home'){const ex=a.hx-a.x,ez=a.hz-a.z,e=Math.hypot(ex,ez);if(e<1){a.st='idle';a.hp=a.T.hp;}else{mvx=ex/e*a.T.sp;mvz=ez/e*a.T.sp;}if(d<7&&hd<12)a.st='chase';}
     a.x+=(mvx+a.kx)*dt;a.z+=(mvz+a.kz)*dt;a.kx*=Math.pow(.03,dt);a.kz*=Math.pow(.03,dt);
-    if(Math.hypot(mvx,mvz)>.1&&a.st!=='wind')a.dir=Math.atan2(mvx,mvz);
+    if(Math.hypot(mvx,mvz)>.1&&!['aim','charge','rise'].includes(a.st))a.dir=Math.atan2(mvx,mvz);
     for(const b of animals)if(b!==a&&!b.dead){const ox=a.x-b.x,oz=a.z-b.z,o=Math.hypot(ox,oz),m=a.T.r+b.T.r;if(o<m&&o>0){a.x+=ox/o*(m-o)*.5;a.z+=oz/o*(m-o)*.5;}}
     // hop på dyret
-    if(P.vy<0&&P.y>a.T.h*.5&&py>=P.y&&d<a.T.r+.3&&P.y<a.T.h+.5){P.vy=9;damage(a,P.x,P.z);}
+    if(P.vy<0&&P.y>a.T.h*.5&&py>=P.y&&d<a.T.r+.3&&P.y<a.T.h+.5){P.vy=9;damage(a,P.x,P.z,1);}
     a.walk=(a.walk||0)+Math.hypot(mvx,mvz)*dt*3;
   }
   // Po: ryk og lag, lidt langsommere end før
@@ -644,8 +678,8 @@ function render(dt){
   }
   for(const a of animals){if(!a.g.visible)continue;a.g.position.set(a.x,0,a.z);a.g.rotation.y+=ang(a.dir,a.g.rotation.y)*Math.min(1,dt*10);
     const U=a.g.userData.P,w=Math.sin(a.walk||0);U.legs.forEach((l,i)=>l.rotation.x=(i%2?w:-w)*.6);
-    U.body.position.x=a.st==='wind'?Math.sin(T*50)*.06:0;U.body.position.y=a.st==='stun'?Math.abs(Math.sin(T*20))*.15:0;
-    U.head.rotation.x=a.st==='wind'?.35:a.st==='lunge'?-.2:0;a.g.rotation.z=a.st==='stun'?Math.sin(T*25)*.15:0;}
+    U.body.position.x=a.st==='aim'||a.st==='rise'?Math.sin(T*50)*.06:0;a.g.rotation.x+=((a.st==='rise'?-.85:a.st==='aim'?.12:0)-a.g.rotation.x)*Math.min(1,dt*(a.st==='rise'?8:20));if(a.st==='rise')a.g.position.y=Math.max(0,-a.g.rotation.x)*.7;starry(a,a.st==='dizzy',a.T.h+.75);U.body.position.y=a.st==='stun'?Math.abs(Math.sin(T*20))*.15:0;
+    U.head.rotation.x=a.st==='aim'?.35+Math.sin(T*18)*.15:a.st==='charge'?-.2:0;a.g.rotation.z=a.st==='stun'?Math.sin(T*25)*.15:a.st==='dizzy'?Math.sin(T*7)*.1:0;}
   if(po&&po.g.visible&&!po.dead){po.g.position.set(po.x,0,po.z);
     po.g.visible=!(po.jerk>0&&Math.random()<.35);if(!po.g.visible)po.g.visible=true,po.g.position.x+=(Math.random()-.5)*.5;
     const s=po.freeze>0&&po.act?.95+Math.sin(T*30)*.03:1;po.g.userData.body.scale.set(.8*s,.8,.8*s);}
@@ -1165,21 +1199,64 @@ function buildDeck(){
   bake(g);const own=makeShip(SLV(),SFAC(),2);own.userData.bar.visible=false;own.scale.setScalar(SS);own.position.set(-10.4,-1.5,0);g.add(own);
   add(g,BOX(4,.15,1.1),'#8a6a48',-7.8,.15,7.5);
   const n=e.lvl+1+Math.floor((board.al.length+1)/2),shirt=fac==='soldat'?'#2a5cc9':'#222222',hat=fac==='soldat'?'#ffffff':'#d3262e';
-  for(let i=0;i<n;i++){const boss=i===0&&e.lvl>=2,v=makeVillager(boss?'#e0b030':shirt,boss?'#1f2f66':hat);
+  for(let i=0;i<n;i++){const boss=i===0&&e.lvl>=2,kd=boss?'boss':(e.lvl>=2?['kast','skjold','kast','sav','skjold']:['sav','skjold','kast'])[i%(e.lvl>=2?5:3)],v=makeVillager(boss?'#e0b030':shirt,boss?'#1f2f66':hat);
     add(v.userData.arms[1],BOX(.07,.8,.07),'#dfe6ee',0,-.55,.15,{line:.1});if(boss)v.scale.setScalar(1.25);
-    const x=(i-(n-1)/2)*2.6,z=-3-(i%2)*2;v.position.set(x,0,z);g.add(v);
-    board.en.push({g:v,x,z,hp:boss?5:2,max:boss?5:2,boss,st:'idle',t:0,kx:0,kz:0,dir:0,walk:0,flash:0});}
+    let shd=null,nut=null;if(kd==='skjold'){shd=pivot(v,-.12,1,.5);add(shd,CYL(.58,.58,.1,18),'#8a4a1c',0,0,0,{r:[Math.PI/2,0,0],line:.07});add(shd,CYL(.44,.44,.13,18),fac==='soldat'?'#3a8dde':'#d3262e',0,0,0,{r:[Math.PI/2,0,0]});add(shd,SPH(.15,8),'#ffd84d',0,0,.08);}
+    if(kd==='kast'){v.userData.arms[1].children.forEach((c,k)=>{if(k)c.visible=false;});nut=add(v.userData.arms[1],SPH(.24,8),'#7a4a26',0,-.5,.1,{line:.12});}
+    const x=(i-(n-1)/2)*2.2,z=-3-(i%2)*2;v.position.set(x,0,z);g.add(v);
+    board.en.push({g:v,x,z,k:kd,sh:shd,nut,cd:1+i*.4,hp:FOE[kd].hp,max:FOE[kd].hp,boss,st:'idle',t:0,kx:0,kz:0,dir:0,walk:0,flash:0});}
   isun.position.set(15,25,10);}
-function startBoard(e){mode='board';running=true;keys={};$('map').hidden=true;board={e,en:[],obs:[],bh:5+(myMates().some(m=>m.s==='kok')?1:0),hitN:0,win:0,al:boardAllies()};buildDeck();board.al=board.al.map((m,i)=>{const g=makeMate(m),l=smallLabel(m.n,.45);l.position.y=2.4;g.add(l);landG.add(g);return{m,g,x:-5+i*1.3,z:9.6,ox:(i-1)*1.4,cd:.5+i*.3,swing:0,down:0,walk:0,dir:Math.PI};});attachPlayer(isc);
+function startBoard(e){mode='board';running=true;keys={};$('map').hidden=true;warnClear(isc);board={e,en:[],shots:[],obs:[],bh:5+(myMates().some(m=>m.s==='kok')?1:0),hitN:0,win:0,al:boardAllies()};buildDeck();board.al=board.al.map((m,i)=>{const g=makeMate(m),l=smallLabel(m.n,.45);l.position.y=2.4;g.add(l);landG.add(g);return{m,g,x:-5+i*1.3,z:9.6,ox:(i-1)*1.4,cd:.5+i*.3,swing:0,down:0,walk:0,dir:Math.PI};});attachPlayer(isc);
   P.x=-4;P.z=8;P.y=0;P.dir=Math.PI;P.kx=P.kz=0;P.cd=0;P.swing=0;P.inv=1;prevJ=true;wantHit=false;
   applyHat(player,hero);$('tA').textContent='SLÅ';$('tJ').textContent='SLÅ';$('map').hidden=true;$('hint').hidden=true;cam.position.set(0,13,20);hud();
   toast((board.al.length?board.al.map(a=>a.m.n).join(' og ')+' går med dig! ':'Du entrer skibet! ')+'Slå med '+(TOUCH?'SLÅ':'J')+'.',4);}
-function leaveBoard(){mode='sea';running=true;board=null;landG&&(isc.remove(landG),landG=null);$('hint').hidden=true;$('map').hidden=false;$('tA').textContent='SKYD';$('tJ').textContent='LAND';
+function leaveBoard(){warnClear(isc);mode='sea';running=true;board=null;landG&&(isc.remove(landG),landG=null);$('hint').hidden=true;$('map').hidden=false;$('tA').textContent='SKYD';$('tJ').textContent='LAND';
   S.inv=1.5;S.v=0;prevJ=true;wantHit=false;hud();}
 function winBoard(){const e=board.e;if(isPirate())G.bounty+=100*e.lvl;else{G.rank+=e.lvl;checkRank();}
   e.st='beaten';e.t=60;e.v=0;for(const s of e.g.userData.sails)s.visible=false;e.g.userData.flag.material=M('#ffffff');e.g.userData.bar.visible=false;
   leaveBoard();beep(784,.1);beep(1046,.2);toast('Du vandt kampen på dækket!',3);openBeaten(e);hud();save();}
 function loseBoard(){byr=Math.max(0,byr-50);toast('Du blev kastet over bord og svømmede tilbage! −50 byr',4.5);leaveBoard();hud();}
+/* ---------- fjender på dækket: sværd, skjold, kaster og kaptajn ---------- */
+const FOE={sav:{hp:3,s:2.9},skjold:{hp:3,s:2.3},kast:{hp:2,s:3.1},boss:{hp:8,s:2.6}};
+function hurtDeck(x,z,t){const B=board;if(P.inv>0||!B)return;if(has('sten')&&(B.hitN=(B.hitN||0)+1)%2){P.inv=.8;toast('Stenhud! Det gjorde ikke ondt.',1.4);return;}
+  const dx=P.x-x,dz=P.z-z,d=Math.hypot(dx,dz)||1;B.bh--;P.inv=1.2;P.kx=dx/d*10;P.kz=dz/d*10;beep(160,.2,'sawtooth',.07);fx('AV!',P.x,2.8,P.z,'#ff4d4d',.7,isc);hud();if(B.bh<=0)B.lost=true;}
+function foeHit(m,dmg,dx,dz,d,ally){
+  if(!ally&&m.k==='skjold'&&m.st!=='rest'&&m.st!=='stun'&&frontOf(m,P.x,P.z)){fx('KLONK!',m.x+Math.sin(m.dir)*.6,2.2,m.z+Math.cos(m.dir)*.6,'#cfd8e3',.7,isc);beep(900,.06,'triangle',.08);P.kx=-dx/d*7;P.kz=-dz/d*7;P.cd=.55;if(m.st==='chase')m.want=true;return;}
+  const tired=m.boss&&m.st==='rest'&&m.big;m.hp-=dmg*(tired?2:1);m.flash=.25;beep(500,.07);if(!ally)fx(pick(['POW!','BAM!','KLASK!']),m.x,2.6,m.z,'#ffd84d',tired?1.1:.8,isc);
+  if(m.hp<=0){beep(300,.1);return;}
+  const ice=ally?ally.m.f==='is':has('is');if(ice&&!m.boss){m.st='stun';m.t=1.7;m.ice=true;return;}
+  if(m.boss||m.st==='wind'||m.st==='rest')return;   // de kan ikke stoppes midt i et slag
+  m.st='stun';m.t=ally?.2:.3;const k=m.k==='kast'?8:4.5;m.kx=dx/d*k;m.kz=dz/d*k;}
+function foesUpdate(dt){const B=board;let alive=0,busy=B.en.filter(m=>m.hp>0&&(m.st==='wind'||m.st==='swind'||m.st==='spin')).length;
+  const go=(m,st,t)=>{m.st=st;m.t=m.t0=t;busy++;};
+  for(const m of B.en){if(m.hp<=0)continue;alive++;m.flash=Math.max(0,m.flash-dt);m.t-=dt;m.cd=(m.cd||0)-dt;
+    const tg=boardTarget(m),dx=tg.x-m.x,dz=tg.z-m.z,d=Math.hypot(dx,dz)||.01,aim=Math.atan2(dx,dz),F=FOE[m.k];let mx=0,mz=0;
+    const turn=r=>{m.dir+=Math.max(-r*dt,Math.min(r*dt,ang(aim,m.dir)));},hit=(r,txt)=>{if(tg!==P){if(d<r){tg.down=2.6;fx('AV!',tg.x,2.3,tg.z,'#ff4d4d',.6,isc);}}else if(d<r)hurtDeck(m.x,m.z,txt);};
+    if(m.st==='idle'){if(d<11)m.st='chase';}
+    else if(m.st==='stun'){if(m.t<=0){if(m.k==='kast'||m.ice||d>3.4){m.st='chase';m.ice=false;}else go(m,'wind',.42);}}
+    else if(m.st==='chase'){turn(m.k==='skjold'?2.1:12);
+      if(m.k==='kast'){const s=d<4.8?-1:d>8.5?1:0,q=m.x*m.z>0?1:-1;mx=(dx/d*s-(s?0:dz/d*.5*q))*F.s;mz=(dz/d*s+(s?0:dx/d*.5*q))*F.s;if(m.cd<=0&&busy<2)go(m,'wind',.55);}
+      else if(d<(m.boss?2.8:2)||m.want){if(busy<2||m.want){m.want=false;if(m.boss&&(m.n=(m.n||0)+1)%2===0){go(m,'swind',1);fx('HVIRVEL!',m.x,3.6,m.z,'#ff8a1f',.9,isc);}else go(m,'wind',m.boss?.6:.5);}else if(d<2.6){mx=-dx/d*1.4;mz=-dz/d*1.4;}}
+      else{mx=dx/d*F.s;mz=dz/d*F.s;}}
+    else if(m.st==='wind'){if(m.t>.12)turn(m.k==='skjold'?2.6:9);
+      if(m.k==='kast'){if(m.t<=0){m.cd=2.4+rnd()*1.2;m.st='rest';m.t=.5;const g=add(landG,SPH(.27,8),'#7a4a26',m.x,1.6,m.z,{line:.12});B.shots.push({g,x:m.x,z:m.z,tx:tg.x+(tg===P?P.kx*.1:0),tz:tg.z,t:0});beep(420,.08,'triangle');}}
+      else{if(d>1.3){mx=dx/d*1.9;mz=dz/d*1.9;}warn(m,isc,'c',m.x+Math.sin(m.dir)*1.2,m.z+Math.cos(m.dir)*1.2,1.35,0,0,1-m.t/m.t0);if(m.t<=0){if(frontOf(m,tg.x,tg.z,1.2))hit(2.5);m.st='rest';m.big=false;m.t=m.k==='skjold'?1.15:.75;}}}
+    else if(m.st==='swind'){turn(4);warn(m,isc,'c',m.x,m.z,3,0,0,1-m.t/m.t0);if(m.t<=0){go(m,'spin',.7);beep(200,.4,'sawtooth',.07);}}
+    else if(m.st==='spin'){warn(m,isc,'c',m.x,m.z,3,0,0,1);mx=dx/d*1.6;mz=dz/d*1.6;hit(3);if(m.t<=0){m.st='rest';m.big=true;m.t=1.8;}}
+    else if(m.st==='rest'){if(m.t<=0){m.st='chase';m.big=false;}}
+    m.walk+=Math.hypot(mx,mz)*dt*2.6;m.x+=(mx+m.kx)*dt;m.z+=(mz+m.kz)*dt;m.kx*=Math.pow(.03,dt);m.kz*=Math.pow(.03,dt);
+    m.x=Math.max(-5.6,Math.min(5.6,m.x));m.z=Math.max(-11.3,Math.min(11.3,m.z));
+    for(const o of B.obs){const ox=m.x-o.x,oz=m.z-o.z,od=Math.hypot(ox,oz),r=o.r+.4;if(od<r&&od>0){m.x=o.x+ox/od*r;m.z=o.z+oz/od*r;}}
+    for(const q of B.en)if(q!==m&&q.hp>0){const ox=m.x-q.x,oz=m.z-q.z,od=Math.hypot(ox,oz);if(od<1&&od>0){m.x+=ox/od*(1-od)*.5;m.z+=oz/od*(1-od)*.5;}}}
+  for(const s of B.shots){s.t+=dt/1.05;const p=Math.min(1,s.t);warn(s,isc,'c',s.tx,s.tz,1.2,0,0,p);s.g.position.set(s.x+(s.tx-s.x)*p,1.6*(1-p)+Math.sin(p*Math.PI)*3+.2,s.z+(s.tz-s.z)*p);s.g.rotation.x+=dt*9;
+    if(p>=1){s.done=true;landG.remove(s.g);fx('BONK!',s.tx,1.2,s.tz,'#ffd84d',.55,isc);puff(s.tx,.2,s.tz,4,'#b98058',isc,.7);if(Math.hypot(P.x-s.tx,P.z-s.tz)<1.2)hurtDeck(s.x,s.z);for(const a of B.al)if(!(a.down>0)&&Math.hypot(a.x-s.tx,a.z-s.tz)<1.2)a.down=2.2;}}
+  B.shots=B.shots.filter(s=>!s.done);return alive;}
+function foeRender(m,dt){const ar=m.g.userData.arms;
+  if(m.st==='spin')m.g.rotation.y+=dt*22;else m.g.rotation.y+=ang(m.dir,m.g.rotation.y)*Math.min(1,dt*12);
+  ar[1].rotation.x=m.st==='wind'?-2.5:m.st==='spin'||m.st==='swind'?-1.55:m.st==='rest'?-.7:Math.sin(m.walk)*.5;
+  if(m.sh){const low=m.st==='rest'||m.st==='stun';m.sh.position.y+=((low?.45:1)-m.sh.position.y)*Math.min(1,dt*12);m.sh.rotation.x+=((low?1.1:0)-m.sh.rotation.x)*Math.min(1,dt*12);}
+  if(m.nut)m.nut.visible=m.st!=='rest';starry(m,m.boss&&m.st==='rest'&&m.big,2.2);
+  m.g.rotation.z=m.flash>0?Math.sin(T*60)*.15:m.st==='stun'?Math.sin(T*25)*.12:0;}
 function boardUpdate(dt){T+=dt;if(toastT>0&&(toastT-=dt)<=0)$('toast').classList.remove('on');
   if(!running||!board){wantHit=false;prevJ=keys.j;return;}
   const B=board,sp=has('fjeder')?7.2:6.2;
@@ -1192,32 +1269,16 @@ function boardUpdate(dt){T+=dt;if(toastT>0&&(toastT-=dt)<=0)$('toast').classList
   if(((keys.j&&!prevJ)||wantHit)&&P.cd<=0){P.cd=.4;P.swing=.22;beep(250,.06,'triangle',.08);
     const reach=has('gummi')?4.4:2.4,dmg=1+(G.hat==='svaerd'?1:0)+(has('ild')?1:0);
     for(const m of B.en){if(m.hp<=0)continue;const dx=m.x-P.x,dz=m.z-P.z,d=Math.hypot(dx,dz)||.01;
-      if(d<reach+(m.boss?.4:0)&&(Math.abs(ang(Math.atan2(dx,dz),P.dir))<1.4||(has('klinge')&&d<3.8))){m.hp-=dmg;m.flash=.25;m.st='stun';m.t=has('is')?2.6:.5;m.kx=dx/d*9;m.kz=dz/d*9;beep(500,.07);fx(pick(['POW!','BAM!','KLASK!']),m.x,2.6,m.z,'#ffd84d',.8,isc);if(m.hp<=0)beep(300,.1);}}}
+      if(d<reach+(m.boss?.4:0)&&(Math.abs(ang(Math.atan2(dx,dz),P.dir))<1.4||(has('klinge')&&d<3.8)))foeHit(m,dmg,dx,dz,d);}}
   wantHit=false;prevJ=keys.j;
-  alliesUpdate(dt);let alive=0;
-  for(const m of B.en){if(m.hp<=0)continue;alive++;m.flash=Math.max(0,m.flash-dt);m.t-=dt;
-    const tg=boardTarget(m),dx=tg.x-m.x,dz=tg.z-m.z,d=Math.hypot(dx,dz)||.01;let mx=0,mz=0;
-    if(m.st==='stun'){if(m.t<=0)m.st='chase';}
-    else if(m.st==='idle'){if(d<10)m.st='chase';}
-    else if(m.st==='chase'){m.dir=Math.atan2(dx,dz);if(d<1.8){m.st='wind';m.t=.55;}else{const s=m.boss?2.3:2.7;mx=dx/d*s;mz=dz/d*s;m.walk+=dt*7;}}
-    else if(m.st==='wind'){m.dir=Math.atan2(dx,dz);if(m.t<=0){if(tg!==P){if(d<2.4){tg.down=2.6;fx('AV!',tg.x,2.3,tg.z,'#ff4d4d',.6,isc);}}else if(d<2.4&&P.inv<=0){
-        if(has('sten')&&(B.hitN=(B.hitN||0)+1)%2){P.inv=.8;toast('Stenhud! Det gjorde ikke ondt.',1.4);}
-        else{B.bh--;P.inv=1.2;P.kx=-dx/d*10;P.kz=-dz/d*10;beep(160,.2,'sawtooth',.07);hud();if(B.bh<=0){loseBoard();return;}}}
-      m.st='rest';m.t=.9;}}
-    else if(m.st==='rest'){if(m.t<=0)m.st='chase';}
-    m.x+=(mx+m.kx)*dt;m.z+=(mz+m.kz)*dt;m.kx*=Math.pow(.03,dt);m.kz*=Math.pow(.03,dt);
-    m.x=Math.max(-5.6,Math.min(5.6,m.x));m.z=Math.max(-11.3,Math.min(11.3,m.z));
-    for(const o of B.obs){const ox=m.x-o.x,oz=m.z-o.z,od=Math.hypot(ox,oz),r=o.r+.4;if(od<r&&od>0){m.x=o.x+ox/od*r;m.z=o.z+oz/od*r;}}
-    for(const q of B.en)if(q!==m&&q.hp>0){const ox=m.x-q.x,oz=m.z-q.z,od=Math.hypot(ox,oz);if(od<1&&od>0){m.x+=ox/od*(1-od)*.5;m.z+=oz/od*(1-od)*.5;}}}
+  alliesUpdate(dt);const alive=foesUpdate(dt);if(B.lost){loseBoard();return;}
   if(alive===0){B.win+=dt;if(B.win>.9)winBoard();}
   if(B.en.length&&(Math.floor(T*2)!==Math.floor((T-dt)*2)))hud();}
 function boardRender(dt){if(!board){draw(isc);return;}
   player.position.set(P.x,0,P.z);animHero(P.walk,P.swing,dt);player.visible=!(P.inv>0&&Math.floor(T*14)%2);
   for(const m of board.en){m.g.position.set(m.x,m.hp<=0?.15:Math.abs(Math.sin(m.walk))*.08,m.z);
     if(m.hp<=0){m.g.rotation.x+=(-1.45-m.g.rotation.x)*Math.min(1,dt*8);continue;}
-    m.g.rotation.y+=ang(m.dir,m.g.rotation.y)*Math.min(1,dt*10);
-    const ar=m.g.userData.arms;ar[1].rotation.x=m.st==='wind'?-2.3+(.55-m.t)*0:m.st==='rest'?-1:Math.sin(m.walk)*.5;
-    m.g.rotation.z=m.flash>0?Math.sin(T*60)*.15:m.st==='stun'?Math.sin(T*25)*.12:0;}
+    foeRender(m,dt);}
   const far=cam.aspect<1?1.4:1;tmpV.set(P.x*.5,13*far,P.z*.7+10*far);cam.position.lerp(tmpV,Math.min(1,dt*6));cam.lookAt(cam.position.x,.4,cam.position.z-10*far);
   isun.position.set(P.x+10,25,P.z+8);isun.target.position.set(P.x,0,P.z);alliesRender(dt);setFov(48);draw(isc);}
 
@@ -1381,7 +1442,7 @@ function alliesUpdate(dt){const B=board;for(const a of B.al){a.cd-=dt;a.swing=Ma
     let t=null,bd=1e9;for(const m of B.en)if(m.hp>0){const d=Math.hypot(m.x-a.x,m.z-a.z);if(d<bd){bd=d;t=m;}}
     const gx=t?t.x:P.x+a.ox,gz=t?t.z:P.z+1.5,dx=gx-a.x,dz=gz-a.z,d=Math.hypot(dx,dz)||.01,rc=a.m.f==='gummi'?3.4:1.6;a.dir=Math.atan2(dx,dz);
     if(d>rc*.85){const s=a.m.f==='fjeder'?4.4:3.1;a.x+=dx/d*s*dt;a.z+=dz/d*s*dt;a.walk+=dt*9;}
-    if(t&&d<rc&&a.cd<=0){a.cd=a.m.p==='modig'?.95:1.25;a.swing=.25;const dm=(a.m.s==='svaerd'?1:.5)*(a.m.f==='ild'||a.m.f==='klinge'?2:1);t.hp-=dm;t.flash=.25;t.kx=dx/d*5;t.kz=dz/d*5;if(a.m.f==='is'){t.st='stun';t.t=1.6;}beep(420,.05);fx(pick(['KLONK!','ZIP!','BAF!']),t.x,2.3,t.z,'#9fe8ff',.6,isc);}
+    if(t&&d<rc&&a.cd<=0){a.cd=a.m.p==='modig'?.95:1.25;a.swing=.25;const dm=(a.m.s==='svaerd'?1:.5)*(a.m.f==='ild'||a.m.f==='klinge'?2:1);foeHit(t,dm,dx,dz,d,a);beep(420,.05);fx(pick(['KLONK!','ZIP!','BAF!']),t.x,2.3,t.z,'#9fe8ff',.6,isc);}
     for(const o of B.obs){const ox=a.x-o.x,oz=a.z-o.z,od=Math.hypot(ox,oz),r=o.r+.4;if(od<r&&od>0){a.x=o.x+ox/od*r;a.z=o.z+oz/od*r;}}
     for(const q of[P,...B.al])if(q!==a){const ox=a.x-q.x,oz=a.z-q.z,od=Math.hypot(ox,oz);if(od<.9&&od>0){a.x+=ox/od*(.9-od)*.5;a.z+=oz/od*(.9-od)*.5;}}
     a.x=Math.max(-5.6,Math.min(5.6,a.x));a.z=Math.max(-11.3,Math.min(11.3,a.z));}}
@@ -1543,12 +1604,13 @@ addEventListener('resize',phone);phone();document.body.classList.toggle('touch',
 const nearestOf=(a,x,z)=>a.map(I=>({I,d:Math.hypot(I.x-x,I.z-z)})).sort((p,q)=>p.d-q.d).map(q=>q.I)[0];
 /* ét mål ad gangen: {t: tekst, a: vinkel til pilen (med uret fra op)} */
 function goalNow(){
-  if(mode==='forest'){let g=null;const to=(x,z)=>Math.atan2(x-P.x,-(z-P.z));
+  if(mode==='forest'){let g=null;const to=(x,z)=>Math.atan2(x-P.x,-(z-P.z)),nr=animals.filter(a=>!a.dead&&Math.hypot(a.x-P.x,a.z-P.z)<9);
+    if(nr.some(a=>a.st==='rise'))return{t:'Bjørnen rejser sig! Løb ud af det røde felt',a:null};if(nr.some(a=>a.st==='aim'||a.st==='charge'))return{t:'Vildsvinet løber lige frem! Spring til side',a:null};if(nr.some(a=>a.st==='dizzy'))return{t:'Nu er dyret svimmelt. Slå!',a:null};
     if(career)return{t:'Gå ud på broen, og sejl videre',a:to(0,SHORE+8)};
     if(byr>=1000)return{t:'Du har råd til et skib! Gå ud på broen',a:to(0,SHORE+8)};
     const z=nearestOf(ZONES.filter(z=>!z.won).map(z=>({x:z.p[0],z:z.p[1]})),P.x,P.z);if(z)g=Math.hypot(z.x-P.x,z.z-P.z)>6?to(z.x,z.z):null;
     return{t:g===null?'Slå dyrene, så vinder du området!':`Find dyrene. Du har ${byr} af 1000 byr til et skib`,a:g};}
-  if(mode==='board'&&board){const n=board.en.filter(m=>m.hp>0).length;return{t:n?`Slå fjenderne! ${n} tilbage`:'Du vandt!',a:null};}
+  if(mode==='board'&&board){const L=board.en.filter(m=>m.hp>0),n=L.length,b=L.find(m=>m.boss);if(b&&(b.st==='swind'||b.st==='spin'))return{t:'Kaptajnen hvirvler rundt! Løb væk',a:null};if(b&&b.st==='rest'&&b.big)return{t:'Kaptajnen er svimmel. Slå ham nu!',a:null};if(L.some(m=>m.k==='skjold'&&m.st!=='rest'&&Math.hypot(m.x-P.x,m.z-P.z)<2.8))return{t:'Skjoldet stopper dine slag. Vent, til han har slået, eller løb om bag ham',a:null};return{t:n?`Slå fjenderne! ${n} tilbage`:'Du vandt!',a:null};}
   if(mode==='island'&&land){const L=land,to=(x,z)=>Math.atan2(x-P.x,-(z-P.z)),st=L.I.st,ship={t:'Snak med folk, eller gå tilbage til skibet',a:to(0,L.LR+3)};
     for(const t of L.towns)if(Math.hypot(P.x-t.x,P.z-t.z)<8.5)t.st.v=1;
     if(L.I.k==='treasure')return !st.done?{t:'Find skattekisten!',a:null}:L.I.fruit&&!st.fruitDone?{t:'Find den mærkelige frugt',a:null}:{...ship,t:'Alt er fundet! Gå tilbage til skibet'};
@@ -1640,9 +1702,9 @@ function wxTick(dt){const k=wxNow();if(k!==wKind){if((wKind==='regn'||wKind==='t
 let last=performance.now();
 let fsave=5;
 $('bagBtn').onclick=openBag;
-function loop(now){const raw=(now-last)/1000,dt=Math.min(.033,raw);last=now;uT.value+=dt;quality(raw);mpTick(dt);fxTick(dt);faintTick(dt);deckUi();uiTick(dt);wxTick(dt);if(mode==='sea'){seaUpdate(dt);seaRender(dt);}else if(mode==='island'){landUpdate(dt);landRender(dt);}else if(mode==='board'){boardUpdate(dt);boardRender(dt);}else{update(dt);render(dt);if(running&&(fsave-=dt)<=0){fsave=5;save();}}requestAnimationFrame(loop);}
+function loop(now){const raw=(now-last)/1000,dt=Math.min(.033,raw);last=now;uT.value+=dt;quality(raw);mpTick(dt);fxTick(dt);warnTick();faintTick(dt);deckUi();uiTick(dt);wxTick(dt);if(mode==='sea'){seaUpdate(dt);seaRender(dt);}else if(mode==='island'){landUpdate(dt);landRender(dt);}else if(mode==='board'){boardUpdate(dt);boardRender(dt);}else{update(dt);render(dt);if(running&&(fsave-=dt)<=0){fsave=5;save();}}requestAnimationFrame(loop);}
 reset('z');running=false;requestAnimationFrame(loop);
-window.__dbg=()=>({wc,uiTick,openMenu,openMap,deckNear,near,D,setStn,leaveStn,genMate,addMate,eatFruit,faintStart,goAboard,leaveAboard,fx,puff,cam,R,Q:()=>Q,FA:()=>FA,setT:v=>faintT=v,setTop:v=>viewTop=v,buildPlayerShip,balls,spawnEnemy,buildIslands,board,startBoard,crippleEnemy,checkPaper,giveFruit,tradeFruit,land,enterIsland,fruitFlow,bwaves,P,animals,po,ZONES,byr,won,hearts,S,G,enemies,ISL,mode,setByr:v=>{byr=v;hud();}});
+window.__dbg=()=>({update,boardUpdate,press:()=>{wantHit=true;},setKeys:k=>{keys=k;},setHearts:h=>{hearts=h;},reset,boardNow:()=>board,wc,uiTick,openMenu,openMap,deckNear,near,D,setStn,leaveStn,genMate,addMate,eatFruit,faintStart,goAboard,leaveAboard,fx,puff,cam,R,Q:()=>Q,FA:()=>FA,setT:v=>faintT=v,setTop:v=>viewTop=v,buildPlayerShip,balls,spawnEnemy,buildIslands,board,startBoard,crippleEnemy,checkPaper,giveFruit,tradeFruit,land,enterIsland,fruitFlow,bwaves,P,animals,po,ZONES,byr,won,hearts,S,G,enemies,ISL,mode,setByr:v=>{byr=v;hud();}});
 }
 </script>
 </body>
